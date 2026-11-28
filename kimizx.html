@@ -1754,6 +1754,77 @@ html[data-skintest] .content{padding-top:56px !important;}
 }
 </style>
 <style id="hubStyle">
+/* ── 与 Kimi 的绘画 / 对话分享界面 ── */
+.paint-stage{background:var(--app-soft);border:1px solid var(--app-line);border-radius:16px;
+  padding:12px;margin:0 0 12px;overflow:hidden}
+body.detail-mode .paint-stage{border-radius:0;border-left:0;border-right:0;margin:-14px -16px 16px}
+.ps-head{display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:10px}
+.ps-ic{width:20px;height:20px;color:var(--app-blue);flex:none}
+.ps-ic svg{width:100%;height:100%}
+.ps-head b{flex:1;min-width:0}
+.ps-tag{font-size:10px;font-weight:700;color:var(--app-blue);background:var(--app-card);
+  border-radius:999px;padding:3px 9px;flex:none}
+.ps-chat{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+.ps-msg{display:flex;gap:7px;align-items:flex-start}
+.ps-msg.me{flex-direction:row-reverse}
+.ps-who{font-size:10px;color:var(--app-dim);flex:none;padding-top:5px;min-width:26px;text-align:center}
+.ps-bub{background:var(--app-card);border-radius:13px;padding:8px 11px;font-size:12.5px;
+  line-height:1.7;max-width:86%;word-break:break-word;border:1px solid var(--app-line)}
+.ps-msg.me .ps-bub{background:var(--app-blue);color:#fff;border-color:transparent}
+.ps-bub b{font-weight:700}.ps-bub code{font-size:11px;background:rgba(127,127,127,.14);border-radius:4px;padding:1px 4px}
+.ps-bub a{color:inherit;text-decoration:underline}
+.ps-sub{font-size:10.5px;font-weight:700;color:var(--app-dim);margin:8px 0 6px;letter-spacing:.3px}
+.ps-web{background:var(--app-card);border:1px solid var(--app-line);border-radius:12px;
+  padding:10px;font-size:12.5px;line-height:1.7;max-height:44vh;overflow:auto}
+.ps-web img{max-width:100%;height:auto;border-radius:8px}
+.ps-web h1,.ps-web h2,.ps-web h3{font-size:14px;margin:0 0 7px}
+.ps-web a{color:var(--app-blue);text-decoration:none;border-bottom:1px solid currentColor}
+.ps-webbox{margin-top:4px}
+.ps-open{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--app-blue);
+  color:#fff;border-radius:999px;padding:8px 14px;font-size:11.5px;font-weight:700;cursor:pointer}
+.ps-open svg{width:14px;height:14px}
+.ps-open:active{transform:scale(.97)}
+.ps-stage{margin-top:9px}
+.ps-stage iframe{width:100%;height:min(66vh,560px);border:1px solid var(--app-line);
+  border-radius:12px;background:#fff;display:block}
+.ps-bar{display:flex;gap:7px;align-items:center;margin-top:7px;flex-wrap:wrap}
+.ps-bar button{border:1px solid var(--app-line);background:var(--app-card);color:var(--app-blue);
+  border-radius:999px;padding:6px 11px;font-size:10.5px;font-weight:700;cursor:pointer}
+.ps-hint{font-size:10px;color:var(--app-dim);margin-top:6px;overflow-wrap:anywhere}
+.ps-imgs{display:flex;gap:7px;flex-wrap:wrap}
+.ps-imgs img{width:calc(33.3% - 5px);aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:zoom-in}
+/* 链接编辑器：实时预览 + 已插入清单 */
+html body .lk-prev,html body .lk-list{margin-top:9px;background:var(--app-soft);
+  border:0;border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.7;
+  color:var(--app-text);word-break:break-word}
+html body .lk-prev:empty,html body .lk-list:empty{display:none}
+html body .lk-prev::before{content:"效果预览 · ";font-size:10px;color:var(--app-dim);font-weight:700}
+html body .lk-prev .lk{color:var(--app-blue);font-weight:700}
+html body .lk-list .li{display:flex;align-items:center;gap:6px;padding:5px 0;
+  border-bottom:1px solid var(--app-line);font-size:11.5px}
+html body .lk-list .li:last-child{border-bottom:0}
+html body .lk-list .li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .lk-list .li button{border:0;background:transparent;color:var(--app-dim);
+  font-size:15px;cursor:pointer;padding:0 4px}
+/* 输入框：参考版无边框凹陷 + focus 光环，去掉那圈 1px 灰线 */
+html body #postText,html body textarea[data-role="commentInput"],
+html body #mpSearch,html body #hubSearchInput,html body #cmdInput{
+  border:0 !important;background:var(--app-soft) !important;border-radius:13px !important;
+  padding:11px 13px !important;font-size:16px !important;line-height:1.6;outline:none !important;
+  box-shadow:none !important;color:var(--app-text)}
+html body #postText:focus,html body textarea[data-role="commentInput"]:focus,
+html body #mpSearch:focus,html body #hubSearchInput:focus,html body #cmdInput:focus{
+  background:var(--app-card) !important;box-shadow:0 0 0 2px var(--app-blue) !important}
+html body .cnt{text-align:right;font-size:10.5px;color:var(--app-dim);margin:5px 2px 0;
+  font-variant-numeric:tabular-nums}
+html body .cnt.warn{color:var(--app-red,#d33)}
+/* @ 候选小浮层 */
+html body .at-sug{position:absolute;z-index:80;background:var(--app-card);
+  border:1px solid var(--app-line);border-radius:13px;box-shadow:0 12px 34px rgba(20,30,60,.18);
+  padding:6px;max-height:190px;overflow:auto;min-width:168px}
+html body .at-sug button{display:block;width:100%;text-align:left;border:0;background:transparent;
+  color:var(--app-text);font-size:12px;padding:7px 9px;border-radius:9px;cursor:pointer}
+html body .at-sug button:hover,html body .at-sug button.on{background:var(--app-soft);color:var(--app-blue)}
 /* ── 宽屏 / 横屏：左侧常驻导航，右侧铺满（横屏不再只剩一根窄柱） ── */
 .hubside{display:none;position:fixed;z-index:920;top:0;left:0;bottom:0;width:232px;
   flex-direction:column;gap:4px;padding:26px 14px 18px;
@@ -1831,6 +1902,8 @@ body.detail-mode .post.hub-current{display:flex !important;flex-direction:column
   background:transparent !important;}
 body.detail-mode .post.hub-current > .post-h{display:none !important;}
 body.detail-mode .hub-hero{order:0;margin:-14px -16px 16px;}
+body.detail-mode .hub-hero.hub-hero-paint{margin:0 0 16px;background:transparent;}
+body.detail-mode .hub-hero.hub-hero-paint .paint-stage{margin:0;border-radius:16px;}
 body.detail-mode .hub-hero img{width:100%;max-height:46vh;object-fit:cover;display:block;}
 body.detail-mode .hub-hero .hub-web{padding:14px 16px;background:var(--app-card);
   border:1px solid var(--app-line);border-radius:14px;}
@@ -5869,6 +5942,136 @@ function updateViewBtn() {
   const b = $('viewToggle');
   if (b) b.textContent = RICH_VIEW ? '👁 现在显示成品（点切原文）' : '👁 现在显示原文（点切成品）';
 }
+/* PAINT_STAGE_MARK：与 Kimi 的绘画 / 对话分享动态
+   真实正文里带 MOMENT_SOURCE_CHAT、CHAT_ROLE_USER、CHAT_ROLE_ASSISTANT 这些标记，
+   它们代表「后面是与 Kimi 的对话」，不是给用户看的文字；其中 Kimi 的回答可能带
+   生成的 HTML 网页 / 小游戏 / 画作。这一块要渲染成一个界面，而不是摊成符号或贴一张图。 */
+function safeHttp(u){
+  let t=String(u==null?'':u).trim(); if(!t) return '';
+  if(t.slice(0,2)==='//') t='https:'+t;
+  return /^https?:\/\//i.test(t) ? t : '';
+}
+function chatSegs(s, ci){
+  const seg=[];
+  if(ci && Array.isArray(ci.segments) && ci.segments.length){
+    ci.segments.forEach(x=>{
+      const role=/USER/i.test(String((x&&x.role)||''))?'u':'a';
+      const t=String((x&&(x.text||x.content||(x.blocks&&x.blocks.map(b=>b&&b.text&&b.text.content).join('')))||'')).trim();
+      if(t) seg.push({role:role,text:t});
+    });
+    if(seg.length) return seg;
+  }
+  if(ci && ci.rawMessage) seg.push({role:'u',text:String(ci.rawMessage).trim()});
+  const lines=String(s||'').split('\n'), out=[]; let role='';
+  for(const ln of lines){
+    const t=ln.trim();
+    if(/^MOMENT_SOURCE_CHAT\b/i.test(t)||/^MOMENT_TYPE_CHAT\b/i.test(t))continue;
+    if(/^CHAT_ROLE_USER\b/i.test(t)){role='u';continue;}
+    if(/^CHAT_ROLE_ASSISTANT\b/i.test(t)){role='a';continue;}
+    if(/^CHAT_ROLE_SYSTEM\b/i.test(t)){role='';continue;}
+    if(!t)continue;
+    if(role){
+      if(out.length&&out[out.length-1].role===role)out[out.length-1].text+='\n'+ln;
+      else out.push({role:role,text:ln});
+    }
+  }
+  const fin=out.length?out:seg;
+  /* Kimi 的回答里常直接带一段 HTML 网页：气泡只留人话，网页交给界面渲染 */
+  return fin.map(x=>{
+    const t=String(x.text||''), m=t.match(/<\s*[a-z][a-z0-9]*(\s|\/|>)/i);
+    if(!m)return x;
+    return {role:x.role,text:t.slice(0,m.index).trim(),web:t.slice(m.index)};
+  });
+}
+function chatInline(t){
+  let z=esc(String(t||''));
+  z=z.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+  z=z.replace(/(https?:\/\/[^\s<]+)/g,u=>'<a href="'+esc(safeHttp(u)||'#')+'" target="_blank" rel="noopener noreferrer nofollow">'+esc(u)+'</a>');
+  return z.replace(/\n/g,'<br>');
+}
+function collectPaintImgs(m,cc){
+  const out=[];
+  const add=(o)=>{if(!o)return;const u=safeHttp(o.originUrl||o.url||o.thumbnailUrl||o.downloadUrl||(typeof o==='string'?o:''));
+    if(u&&out.indexOf(u)<0)out.push(u);};
+  const c=m&&m.content||{};
+  ['coverImage'].forEach(k=>add(m&&m[k]));
+  const ims=(c.media&&c.media.images)||c.images||[];
+  (Array.isArray(ims)?ims:[]).forEach(add);
+  const il=cc&&cc.imageList;
+  (Array.isArray(il)?il:(il&&il.items)||[]).forEach(x=>add(x&&(x.image||x)));
+  const hf=cc&&cc.htmlFile||{},ok=cc&&cc.okcArtifact||{};
+  add(hf.coverImage);add(ok.coverImage);
+  return out.slice(0,6);
+}
+function paintStageHtml(p, i){
+  const r=p.raw||p.body||{}, m=(r.moment&&typeof r.moment==='object'&&!('content' in r))?r.moment:r;
+  const c=(m&&m.content)||{}, ci=c.chatInfo||m.chatInfo||(m.chatShareInfo&&m.chatShareInfo.chatInfo)||{};
+  const cc=m.chatShareCard||r.chatShareCard||m.chat_share_card||{};
+  const hf=cc.htmlFile||{},ok=cc.okcArtifact||{},ca=cc.codeArtifact||{};
+  const text=String(p.text||'');
+  const marked=/MOMENT_SOURCE_CHAT|CHAT_ROLE_(USER|ASSISTANT|SYSTEM)/i.test(text);
+  const segs=chatSegs(text,ci);
+  const webUrl=safeHttp(hf.cdnUrl||ok.okcUrl||ca.url||(ci.share&&ci.share.url)||ci.url||cc.url||'');
+  const sid=String(c.chatShareId||m.chatShareId||cc.chatShareId||'').trim();
+  const imgs=collectPaintImgs(m,cc);
+  /* 正文里直接内嵌的 HTML 片段（三个点后面跟 <div> 那种） */
+  const mh=text.match(/<\s*[a-z][a-z0-9]*(\s|\/|>)/i);
+  let inlineWeb='';
+  if(mh){
+    const rawHtml=text.slice(mh.index);
+    const safe=sanitizeHtml(rawHtml);
+    const has=String(safe||'').replace(/<[^>]*>/g,'').trim()
+      || /<(img|a|iframe|video|table|ul|ol|h[1-6]|p|div|button|canvas|svg)\b/i.test(String(safe||''));
+    if(has)inlineWeb=safe;
+  }
+  const segWeb=segs.map(x=>x.web||'').filter(Boolean).join('\n');
+  if(segWeb&&!inlineWeb){
+    const safe=sanitizeHtml(segWeb);
+    const has=String(safe||'').replace(/<[^>]*>/g,'').trim()
+      || /<(img|a|iframe|video|table|ul|ol|h[1-6]|p|div|button|canvas|svg)\b/i.test(String(safe||''));
+    if(has)inlineWeb=safe;
+  }
+  const hasChat=segs.length>0;
+  if(!marked&&!hasChat&&!webUrl&&!sid&&!imgs.length&&!inlineWeb)return '';
+  const stageId='ps'+String(i).replace(/[^0-9a-zA-Z_-]/g,'');
+  let h='<div class="paint-stage" data-ps="'+esc(stageId)+'" data-sid="'+esc(sid)+'"'
+    +' data-url="'+esc(webUrl)+'">';
+  h+='<div class="ps-head"><span class="ps-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/></svg></span>'
+    +'<b>与 Kimi 的绘画 · 对话作品</b><span class="ps-tag">'+(webUrl||sid?'含网页作品':'对话分享')+'</span></div>';
+  if(hasChat){
+    h+='<div class="ps-chat">'+segs.slice(0,8).map(sg=>
+      '<div class="ps-msg '+(sg.role==='u'?'me':'kimi')+'"><span class="ps-who">'
+      +(sg.role==='u'?'我':'Kimi')+'</span><div class="ps-bub">'+chatInline(sg.text)+'</div></div>').join('')+'</div>';
+  }
+  if(inlineWeb){
+    h+='<div class="ps-sub">网页内容</div><div class="ps-web ps-inline">'+inlineWeb+'</div>';
+  }
+  if(webUrl||sid){
+    h+='<div class="ps-webbox" data-psbox="'+esc(stageId)+'">'
+      +'<button type="button" class="ps-open" data-psopen="'+esc(stageId)+'">'
+      +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5"/></svg>'
+      +(webUrl?'打开网页作品':'加载网页作品')+'</button>'
+      +'<div class="ps-stage" data-psstage="'+esc(stageId)+'"></div>'
+      +'<div class="ps-hint">'+(webUrl?esc(webUrl.replace(/^https?:\/\//,'').slice(0,60)):'点一下向 Kimi 取作品地址')+'</div></div>';
+  }
+  if(imgs.length){
+    h+='<div class="ps-sub">画作</div><div class="ps-imgs">'
+      +imgs.map(u=>'<img src="'+esc(u)+'" referrerpolicy="no-referrer" loading="lazy" alt="画作">').join('')+'</div>';
+  }
+  h+='</div>';
+  return h;
+}
+/* 把标记行从普通正文里去掉，避免界面下面又摊一遍符号 */
+function stripChatMarks(s){
+  let t=String(s||'').split('\n').filter(ln=>{
+    const x=ln.trim();
+    return !/^MOMENT_SOURCE_CHAT\b/i.test(x)&&!/^MOMENT_TYPE_CHAT\b/i.test(x)
+      &&!/^CHAT_ROLE_(USER|ASSISTANT|SYSTEM)\b/i.test(x);
+  }).join('\n').trim();
+  const m=t.match(/<\s*[a-z][a-z0-9]*(\s|\/|>)/i);
+  if(m)t=t.slice(0,m.index).trim();   /* 网页片段统一在绘画界面里渲染 */
+  return t;
+}
 function postHtml(p, i) {
   if (viewOf(i) === 'raw') return '<div class="ptext code">' + esc(p.text) + '</div>';
   /* ListFeeds 解包后 p.raw 可能是 feed wrapper {feedId, moment:{content}}，
@@ -5888,7 +6091,11 @@ function postHtml(p, i) {
     links: (Array.isArray(c.links) ? c.links : (Array.isArray(r.links) ? r.links : [])),
     mentions: (Array.isArray(c.mentions) ? c.mentions : (Array.isArray(r.mentions) ? r.mentions : []))
   });
-  return '<div class="ptext rich">' + head + richStructured(p.text, anchor) + '</div>';
+  const stage = paintStageHtml(p, i);
+  const marked = /MOMENT_SOURCE_CHAT|CHAT_ROLE_(USER|ASSISTANT|SYSTEM)/i.test(String(p.text||''));
+  const body = marked ? stripChatMarks(p.text) : p.text;
+  const main = body ? richStructured(body, anchor) : '<span class="rich-empty">（这条主要是绘画/对话作品，看上面的界面）</span>';
+  return '<div class="ptext rich">' + head + main + stage + '</div>';
 }
 
 const MSG_PAIR = { feedErr:'feedOk', feedOk:'feedErr', postErr:'postOk', postOk:'postErr',
@@ -8619,7 +8826,8 @@ function captureMore() {
     const i = Number(inp.getAttribute('data-i'));
     const card = inp.closest ? inp.closest('.post') : null;
     const par = card && card.querySelector ? card.querySelector('[data-role=parentInput]') : null;
-    COMMENT_DRAFT.set(i, { text:inp.value || '', parent: par ? (par.value || '') : '' });
+    COMMENT_DRAFT.set(i, { text:inp.value || '', parent: par ? (par.value || '') : '',
+      caret: (document.activeElement===inp) ? (inp.selectionStart==null?null:inp.selectionStart) : null });
   });
   box.querySelectorAll('[data-ref-act=id]').forEach(inp => {
     const i = Number(inp.getAttribute('data-i'));
@@ -8636,6 +8844,16 @@ function captureMore() {
 function updateMoreBtn() {
   const b = $('moreAllBtn'); if (!b) return;
   b.textContent = MORE_OPEN.size ? '卡片「更多」全部收起' : '卡片「更多」全部展开';
+}
+function restoreDraftFocus(){
+  const box=$('postList'); if(!box)return;
+  box.querySelectorAll('[data-role=commentInput]').forEach(inp=>{
+    const i=Number(inp.getAttribute('data-i')); const d=COMMENT_DRAFT.get(i)||{};
+    if(d.caret==null||!d.text)return;
+    try{ inp.focus({preventScroll:true}); const n=Math.min(d.caret,inp.value.length);
+      inp.setSelectionRange(n,n); }catch(e){}
+    d.caret=null;
+  });
 }
 function render() {
   captureMore();
@@ -8765,6 +8983,7 @@ function render() {
   }).join('');
   /* 重绘后把各 composer 的 @chips 和图片缩略图恢复回来（数据存在 Map 里） */
   setTimeout(renderAllComposers, 0);
+  setTimeout(restoreDraftFocus, 0);
 }
 function btn(i, act, label, danger, extra) {
   return '<button class="btn mini'+(danger?' danger':'')+'" type="button" data-i="'+i+'" data-act="'+act+'"'
@@ -13122,6 +13341,8 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
     <select id="linkMoment"></select>
     <input type="text" id="linkVal" placeholder="作品 ID 或完整链接" style="margin-top:7px"></div>
   <div class="fld"><label>显示成什么字（可留空）</label><input type="text" id="linkText" placeholder="例如：点这里看"></div>
+  <div class="lk-prev" id="lkPrev"></div>
+  <div class="lk-list" id="lkList"></div>
   <button class="btn primary" type="button" id="linkInsert" style="width:100%">放进正文</button>
 </div></div>
 
@@ -14064,6 +14285,36 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
       wrap.innerHTML='<span>谁可以看</span>';vis.parentNode.insertBefore(wrap,vis);wrap.appendChild(vis);
     }
   }
+  /* 参考版编辑器：实时预览 + 已放进正文的链接清单，点 × 能从正文里撤掉 */
+  function linkTokens(){
+    const ta=$('postText');if(!ta)return[];
+    const v=ta.value||'',re=/🔗[^\s]+|https?:\/\/[^\s]+/g,out=[];let m;
+    while((m=re.exec(v)))out.push({t:m[0],s:m.index,e:m.index+m[0].length});
+    return out;
+  }
+  function renderLinkEditor(){
+    const ta=$('postText'),pv=$('lkPrev'),ls=$('lkList');if(!ta)return;
+    const v=ta.value||'';
+    if(pv){
+      let h='',last=0;
+      linkTokens().forEach(o=>{h+=esc(v.slice(last,o.s))+'<span class="lk">'+esc(o.t)+'</span>';last=o.e;});
+      h+=esc(v.slice(last));
+      pv.innerHTML=v?h:'<span style="color:var(--app-dim)">正文还是空的</span>';
+    }
+    if(ls){
+      const arr=linkTokens();
+      ls.innerHTML=arr.length?('<div style="font-size:10px;color:var(--app-dim);font-weight:700;margin-bottom:3px">已放进正文 '+arr.length+' 处</div>')
+        +arr.map((o,k)=>'<div class="li"><span>'+esc(o.t.slice(0,30))+'</span><button type="button" data-lkdel="'+k+'" title="从正文撤掉">×</button></div>').join(''):'';
+      ls.querySelectorAll('[data-lkdel]').forEach(btn=>btn.addEventListener('click',()=>{
+        const k=Number(btn.getAttribute('data-lkdel')),o=linkTokens()[k];if(!o)return;
+        ta.value=ta.value.slice(0,o.s)+ta.value.slice(o.e);
+        ta.dispatchEvent(new Event('input',{bubbles:true}));renderLinkEditor();
+      }));
+    }
+  }
+  document.addEventListener('input',ev=>{
+    if(ev.target&&ev.target.id==='postText')renderLinkEditor();
+  });
   /* 插入链接弹层，复用 composerInsert */
   function openLinkSheet(){
     openSheet('linkMask');
@@ -14071,6 +14322,7 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
     let html='<option value="">（手动填 ID）</option>';
     try{(window.MY_POSTS||[]).forEach(p=>{html+='<option value="'+esc(p.id)+'">'+esc((p.title||p.text||'我的作品').slice(0,24))+'</option>';});}catch(e){}
     sel.innerHTML=html;
+    renderLinkEditor();
   }
   window.__skinOpenLink=openLinkSheet;
   let linkKind='moment';
@@ -14095,7 +14347,7 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
     /* 正文里放人话锚点；网页链接直接放可点地址 */
     const text=linkKind==='web'?(' '+label+' '+v+' '):(' '+label+' ');
     try{window.composerInsert&&window.composerInsert('post',text);}catch(e){const ta=$('postText');if(ta)ta.value+=text;}
-    closeSheet('linkMask');toast('已放进正文，光标处能看到');
+    closeSheet('linkMask');renderLinkEditor();toast('已放进正文，光标处能看到');
   });
 
   /* ---------- 11. 用户主页弹层 / 图片查看器 ---------- */
@@ -14398,10 +14650,20 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
         try{const u=api.imageUrls(c)||[];if(u.length){urls=u;break;}}catch(e){}}
     }
     const web=card.querySelector('.rich-web');
-    const heroHtml=urls.length
-      ? urls.slice(0,3).map(u=>'<img src="'+api.esc(u)+'" referrerpolicy="no-referrer">').join('')
-      : (web?'<div class="hub-web">'+web.innerHTML+'</div>':'<div class="hub-nomedia"></div>');
-    if(hero.innerHTML!==heroHtml)hero.innerHTML=heroHtml;
+    /* 绘画/对话分享动态：顶部那块不是「贴一张图」，而是把整个绘画界面搬上来，
+       里面包含与 Kimi 的对话、生成的网页作品、画作；不再重复铺一张静态大图。 */
+    const ps=card.querySelector('.paint-stage');
+    if(ps){
+      if(ps.parentNode!==hero){hero.appendChild(ps);}
+      hero.classList.add('hub-hero-paint');
+    }else{
+      hero.classList.remove('hub-hero-paint');
+      const stale=hero.querySelector('.paint-stage');if(stale)stale.remove();
+      const heroHtml=urls.length
+        ? urls.slice(0,3).map(u=>'<img src="'+api.esc(u)+'" referrerpolicy="no-referrer">').join('')
+        : (web?'<div class="hub-web">'+web.innerHTML+'</div>':'<div class="hub-nomedia"></div>');
+      if(hero.innerHTML!==heroHtml)hero.innerHTML=heroHtml;
+    }
     let rel=card.querySelector('.hub-related');
     if(!rel){
       rel=document.createElement('div');rel.className='hub-related';card.appendChild(rel);
@@ -14458,6 +14720,46 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
     });
   }
 
+  /* ---------- 绘画 / 网页作品：点开才建 iframe，一屏 20 条不会同时加载 ---------- */
+  const PAINT_CACHE={};
+  async function openPaintWeb(key){
+    const box=document.querySelector('[data-psbox="'+key+'"]');if(!box)return;
+    const st=box.querySelector('[data-psstage="'+key+'"]');if(!st)return;
+    if(st.querySelector('iframe')){st.innerHTML='';return;}
+    const host=box.closest('.paint-stage');
+    let url=String(host&&host.getAttribute('data-url')||'');
+    const sid=String(host&&host.getAttribute('data-sid')||'');
+    const btn=box.querySelector('[data-psopen]');if(btn)btn.textContent='正在准备…';
+    if(!url&&sid){
+      try{
+        if(!PAINT_CACHE[sid]){
+          PAINT_CACHE[sid]=await withTimeout(
+            window.__kimiApi.callAction('GetChatShareCard',{chatShareId:sid}),7000,'作品卡片');
+        }
+        const j=PAINT_CACHE[sid]||{},cc=j.chatShareCard||j||{};
+        url=String((cc.htmlFile&&cc.htmlFile.cdnUrl)||(cc.okcArtifact&&cc.okcArtifact.okcUrl)||cc.url||'');
+      }catch(e){}
+    }
+    if(!/^https?:\/\//i.test(url)){
+      if(btn)btn.textContent='暂时打不开';
+      const h=box.querySelector('.ps-hint');
+      if(h)h.textContent='Kimi 没给可嵌的网页地址'+(sid?'（作品 ID '+sid.slice(0,12)+'）':'')+'；可复制动态链接到 App 里看';
+      return;
+    }
+    const fr=document.createElement('iframe');
+    fr.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups');
+    fr.setAttribute('referrerpolicy','no-referrer');fr.setAttribute('loading','lazy');
+    fr.title='Kimi 生成的网页作品';fr.src=url;
+    st.innerHTML='';st.appendChild(fr);
+    const bar=document.createElement('div');bar.className='ps-bar';
+    const a=document.createElement('button');a.type='button';a.textContent='新标签打开';
+    a.addEventListener('click',()=>{try{window.open(url,'_blank','noopener,noreferrer');}catch(e){location.href=url;}});
+    const c=document.createElement('button');c.type='button';c.textContent='收起';
+    c.setAttribute('data-psclose',key);
+    bar.appendChild(a);bar.appendChild(c);st.appendChild(bar);
+    if(btn)btn.textContent='收起网页作品';
+    const h=box.querySelector('.ps-hint');if(h)h.textContent=url.replace(/^https?:\/\//,'').slice(0,64);
+  }
   /* ---------- 搜索页 ---------- */
   function srHtml(p,api){
     const name=p.authorName||'匿名用户';
@@ -14628,9 +14930,86 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
     .addEventListener('scroll',()=>{clearTimeout(moreT);moreT=setTimeout(maybeLoadMore,160);},{passive:true});
   setTimeout(addQuick,80);
 
+  /* ---------- 输入框增强（按参考版）：字数计数 / @ 输入出候选 ---------- */
+  function attachCounter(ta){
+    if(!ta||ta.dataset.cnt)return;ta.dataset.cnt='1';
+    const max=Number(ta.getAttribute('maxlength'))||2000;
+    const d=document.createElement('div');d.className='cnt';d.textContent='0 / '+max;
+    /* 直接插在输入框后面，不管外层被布局怎么搬过 */
+    try{ta.insertAdjacentElement('afterend',d);}catch(e){ta.parentNode.appendChild(d);}
+    const upd=()=>{const n=(ta.value||'').length;
+      d.textContent=n+' / '+max;d.classList.toggle('warn',n>max*0.92);};
+    ta.addEventListener('input',upd);upd();
+  }
+  function mentionCandidates(){
+    const out=[];
+    try{
+      const api=window.__kimiApi;
+      const pools=[api.getFollowing?api.getFollowing():null,api.getFollowers?api.getFollowers():null,
+        api.getBots?api.getBots():null,(window.__kimiApi.getUsers?window.__kimiApi.getUsers():null)];
+      pools.forEach(a=>(Array.isArray(a)?a:[]).forEach(u=>{
+        const id=String(u&&(u.userId||u.id)||''),nm=String(u&&(u.name||u.nickname)||'');
+        if(nm&&!out.some(x=>x.name===nm))out.push({id:id,name:nm});
+      }));
+    }catch(e){}
+    if(!out.length)out.push({id:'',name:'Kimi'},{id:'',name:'AI画师'});
+    return out.slice(0,8);
+  }
+  function atTrigger(ta){
+    if(!ta||ta.selectionStart==null)return null;
+    const v=ta.value||'',pos=ta.selectionStart,at=v.lastIndexOf('@',pos-1);
+    if(at<0||at>=pos)return null;
+    const q=v.slice(at+1,pos);
+    if(/\s/.test(q)||q.length>18)return null;
+    return {start:at,end:pos,query:q};
+  }
+  function closeAtSug(){
+    const s=document.querySelector('.at-sug');if(s)s.remove();
+  }
+  function showAtSug(ta,tr){
+    closeAtSug();
+    const q=tr.query.toLowerCase();
+    const arr=mentionCandidates().filter(u=>!q||u.name.toLowerCase().indexOf(q)>=0);
+    if(!arr.length)return;
+    const box=document.createElement('div');box.className='at-sug';
+    box.innerHTML=arr.map((u,k)=>'<button type="button" data-k="'+k+'">@'+esc(u.name)+'</button>').join('');
+    const rect=ta.getBoundingClientRect();
+    box.style.left=Math.max(6,Math.min(window.innerWidth-190,rect.left+8))+'px';
+    box.style.top=(rect.bottom+window.scrollY+5)+'px';
+    document.body.appendChild(box);box._ta=ta;box._tr=tr;
+    box.querySelectorAll('button').forEach(b=>b.addEventListener('mousedown',ev=>{
+      ev.preventDefault();
+      const u=arr[Number(b.getAttribute('data-k'))];if(!u)return;
+      const v=ta.value||'',ins='@'+u.name+' ';
+      ta.value=v.slice(0,tr.start)+ins+v.slice(tr.end);
+      const at=tr.start+ins.length;
+      try{ta.setSelectionRange(at,at);}catch(e){}
+      ta.focus();ta.dispatchEvent(new Event('input',{bubbles:true}));closeAtSug();
+    }));
+  }
+  document.addEventListener('input',ev=>{
+    const ta=ev.target;
+    if(!ta||!ta.matches)return;
+    if(!ta.matches('textarea[data-role="commentInput"],#postText'))return;
+    if(ta.dataset.cnt!=='1')attachCounter(ta);
+    const tr=atTrigger(ta);
+    if(tr)showAtSug(ta,tr);else closeAtSug();
+  });
+  document.addEventListener('scroll',closeAtSug,{passive:true});
+  window.addEventListener('resize',closeAtSug);
+  function tickCounters(){
+    const ta=$('postText');if(ta)attachCounter(ta);
+    document.querySelectorAll('textarea[data-role="commentInput"]').forEach(attachCounter);
+  }
   /* ---------- 事件（捕获阶段，统一收口） ---------- */
   document.addEventListener('click',ev=>{
     const t=ev.target;if(!t||!t.closest)return;
+    /* 这些动作都会重绘列表；先退出详情，避免 CSS 把新卡片全藏了 */
+    if(DETAIL&&(t.closest('.stream[data-src]')||t.closest('#loadBtn')
+      ||t.closest('#moreBtn')||t.closest('[data-hub="author"]')
+      ||t.closest('[data-qact]')||t.closest('#hubRefresh'))){
+      try{closeDetail();}catch(e){}
+    }
     const go=t.closest('[data-go]');
     if(go&&(go.closest('#hubSide')||go.closest('#appNav'))){
       ev.preventDefault();hubGo(go.getAttribute('data-go'));return;
@@ -14667,6 +15046,15 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
         toast('已插入「'+name+'」');}
       return;
     }
+    const po=t.closest('[data-psopen]');
+    if(po){ev.preventDefault();ev.stopPropagation();openPaintWeb(po.getAttribute('data-psopen'));return;}
+    const pc=t.closest('[data-psclose]');
+    if(pc){ev.preventDefault();ev.stopPropagation();
+      const st=document.querySelector('[data-psstage="'+pc.getAttribute('data-psclose')+'"]');
+      if(st)st.innerHTML='';return;}
+    const pz=t.closest('.ps-imgs img');
+    if(pz){ev.preventDefault();ev.stopPropagation();
+      try{window.__hub&&window.__hub.openLightbox&&window.__hub.openLightbox(pz.src);}catch(e){}return;}
     if(t.closest('#mpRefresh')){loadMyMoments(true);return;}
     if(t.closest('[data-close="mpMask"]')){const m=$('mpMask');if(m)m.classList.add('hidden');return;}
   },true);
@@ -14689,7 +15077,19 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
     clearTimeout(ev.target._t);ev.target._t=setTimeout(()=>{if(ev.target.value.trim())doSearch(ev.target.value);},550);});
 
   /* 重绘后重新增强 */
-  function tick(){enhancePosts();addMomentTool();syncQuick();
+  /* HUBFIX_MARK：详情页开着时切「看某个人 / 换一批 / 重新看」，重绘后
+     hub-current 会丢，CSS 把全部卡片 display:none → 整页空白。
+     每次重绘核对一次：详情模式却找不到当前卡片，就自动退回列表。 */
+  function healDetail(){
+    if(!document.body.classList.contains('detail-mode'))return;
+    const cur=document.querySelector('#postList .post.hub-current');
+    if(cur)return;
+    const d=String(DETAIL==null?'':DETAIL);
+    const cand=d?document.querySelector('#postList .post[data-i="'+d+'"]'):null;
+    if(cand){try{decorateDetail(cand,d);}catch(e){}}
+    else {try{closeDetail();}catch(e){}}
+  }
+  function tick(){healDetail();enhancePosts();addMomentTool();syncQuick();tickCounters();
     try{window.__iconRefresh&&window.__iconRefresh();}catch(e){}}
   window.__hubTick=tick;   /* 交给全站唯一的观察器统一调度 */
   /* 双保险：只盯动态列表本身，主应用重绘后一定能补上三键/空框清理 */
