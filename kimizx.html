@@ -6254,6 +6254,8 @@ async function loadMe(uid) {
     if (!r.ok) throw new Error(r.json.message || ('HTTP '+r.status));
     const b = (r.json && (r.json.userBase || r.json.user || r.json.user_base)) || {};
     if (!uid) {
+      /* 完整资料缓存给外壳用：进「我的」页就不用再发一次 GetMe 干等网络 */
+      try{ window.__kimiProfile = r.json; window.__lastProfile = r.json; }catch(e){}
       USER.id = String(b.userId || b.user_id || b.id || b.uid || '');
       USER.name = b.name || b.nickname || '未命名用户';
       USER.avatar = b.avatarUrl || b.avatar_url || b.avatar || '';
@@ -11632,6 +11634,7 @@ window.__kimiApi = {
     return n;
   },
   getMe: function(){ return USER; },
+  getProfile: function(){ try{return window.__kimiProfile||window.__lastProfile||null;}catch(e){return null;} },
   getCur: function(){ return CUR; },
   isBusy: function(){ return busy; },
   loadMore: function(){ const m=$('moreBtn'); if(m && !busy) m.click(); },
@@ -12934,7 +12937,9 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
 
 <div class="sheetmask hidden" id="mpMask"><div class="sheet mpick">
   <div class="sh-bar"></div>
-  <div class="sh-head"><b>插入我的动态</b><button type="button" data-close="mpMask">关闭</button></div>
+  <div class="sh-head"><b>插入我的动态</b>
+    <button type="button" id="mpRefresh" style="margin-left:auto;margin-right:8px;border:0;background:transparent;color:var(--app-blue);font-size:11px;font-weight:700;cursor:pointer">重新刷新</button>
+    <button type="button" data-close="mpMask">关闭</button></div>
   <div class="mp-top">
     <input type="text" class="mp-s" id="mpSearch" placeholder="搜索我的动态（标题或正文里的字）" autocomplete="off">
     <div class="mp-hint">打开时会自动刷新你发过的全部动态。点一条，就把它插进正文光标处。</div>
@@ -13590,6 +13595,21 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   syncLogged();
 
   /* ---------- 6. 我的页数据 ---------- */
+  /* ME_FAST_MARK：资料类请求一律带超时，网络卡住也不让用户对着「加载中…」干等 */
+  function withTimeout(pr,ms,tag){
+    return new Promise((res,rej)=>{
+      let done=false;
+      const t=setTimeout(()=>{if(done)return;done=true;rej(new Error((tag||'资料')+'超时'));},ms||7000);
+      pr.then(v=>{if(done)return;done=true;clearTimeout(t);res(v);},
+              e=>{if(done)return;done=true;clearTimeout(t);rej(e);});
+    });
+  }
+  function profileCache(){
+    try{
+      const a=window.__kimiApi;
+      return (a&&a.getProfile&&a.getProfile())||window.__kimiProfile||window.__lastProfile||null;
+    }catch(e){return null;}
+  }
   function meUser(){
     let u={};try{u=window.USER||{};}catch(e){}
     /* 主应用里的 USER 是 let 声明，不挂在 window 上；改从它写好的 DOM 读 */
@@ -13599,27 +13619,53 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
     if(a){const im=a.querySelector&&a.querySelector('img');if(im&&im.src)u.avatar=u.avatar||im.src;}
     return u;
   }
-  let meStatsLoaded=false;
-  async function loadMeStats(){
-    if(meStatsLoaded)return;meStatsLoaded=true;
+  let meStatsLoaded=false,meStatsBusy=false,meStatsSeq=0;
+  function paintProfile(j){
+    const ub=(j&&j.userBase)||{},st=(j&&j.userStat)||{};
+    if($('meFollow')&&st.followingNum!=null)$('meFollow').textContent=st.followingNum;
+    if($('meFans')&&st.followerNum!=null)$('meFans').textContent=st.followerNum;
+    if($('meLikes')&&st.momentLikesNum!=null)$('meLikes').textContent=st.momentLikesNum;
+    if($('meBio')&&ub.bio)$('meBio').textContent=ub.bio;
+    if(ub.name&&$('meName'))$('meName').textContent=ub.name;
+    const av=(ub.avatarImage&&ub.avatarImage.url)||'';
+    if(av){
+      const html='<img src="'+esc(av)+'" referrerpolicy="no-referrer" alt="" onerror="this.remove()">';
+      if($('meAvatar'))$('meAvatar').innerHTML=html;
+      if($('appAvatar'))$('appAvatar').innerHTML=html;
+    }
+    return !!(st.followingNum!=null||st.followerNum!=null);
+  }
+  function showMeRetry(why){
+    const s=$('meLoadHint');
+    if(s){s.textContent=(why||'资料没拉到')+'，点这里重试';s.style.display='inline-block';}
+  }
+  async function loadMeStats(force){
+    /* 登录时已经拉过完整资料：直接用，零请求秒显，不再白等一趟网络 */
+    const cached=profileCache();
+    const hasCached=cached&&cached.userStat&&(cached.userStat.followingNum!=null||cached.userStat.followerNum!=null);
+    if(hasCached&&paintProfile(cached)){
+      meStatsLoaded=true;
+      if(!force)return;
+    }
+    if(meStatsBusy)return;
+    if(meStatsLoaded&&!force)return;
+    meStatsBusy=true;const seq=++meStatsSeq;
     try{
-      const j=await window.callAction('GetMe',{},{ignoreStop:true})||{};
-      window.__lastProfile=j;
-      const ub=j.userBase||{},st=j.userStat||{};
-      if($('meFollow'))$('meFollow').textContent=st.followingNum!=null?st.followingNum:'—';
-      if($('meFans'))$('meFans').textContent=st.followerNum!=null?st.followerNum:'—';
-      if($('meLikes'))$('meLikes').textContent=st.momentLikesNum!=null?st.momentLikesNum:'—';
-      if($('meBio'))$('meBio').textContent=ub.bio||'个人主页';
-      if(ub.name&&$('meName'))$('meName').textContent=ub.name;
-      const av=ub.avatarImage&&ub.avatarImage.url;
-      if(av){
-        if($('meAvatar'))$('meAvatar').innerHTML='<img src="'+esc(av)+'" referrerpolicy="no-referrer" alt="" onerror="this.remove()">';
-        if($('appAvatar'))$('appAvatar').innerHTML='<img src="'+esc(av)+'" referrerpolicy="no-referrer" alt="" onerror="this.remove()">';
-      }
-    }catch(e){}
+      const j=await withTimeout(
+        window.callAction('GetMe',{},{ignoreStop:true}),5000,'资料');
+      if(seq!==meStatsSeq)return;
+      try{window.__kimiProfile=j;window.__lastProfile=j;}catch(e){}
+      if(paintProfile(j))meStatsLoaded=true;      /* 成功才封口 */
+      else{meStatsLoaded=false;showMeRetry('资料里没有数字');}  /* 空响应也别卡住 */
+    }catch(e){
+      meStatsLoaded=false;                        /* ★ 失败必须放开，不然永远卡「—」 */
+      showMeRetry('资料没拉到（'+String(e.message||e).slice(0,12)+'）');
+    }finally{meStatsBusy=false;}
   }
   function fillMe(){
     const u=meUser();
+    /* 先用登录时缓存的完整资料把数字填好，再（只在缺数据时）补一次请求 */
+    const pc=profileCache();if(pc)paintProfile(pc);
     loadMeStats();
     const av=$('meAvatar'),name=$('meName'),bio=$('meBio');
     if(name)name.textContent=u.name||'我';
@@ -13632,13 +13678,17 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
     if(a){if(u.avatar)setHtml(a,'<img src="'+esc(u.avatar)+'" referrerpolicy="no-referrer" alt="" onerror="this.remove()">');
       else setText(a,(u.name||'我').charAt(0).toUpperCase());}
     if($('setWho'))$('setWho').textContent=(u.name||'未登录')+(u.id?' · '+String(u.id).slice(0,12):'');
-    /* 数字：优先用页面已经拿到的资料 */
+    /* 数字：缓存里有就直接显示，没有才留「—」（并给一个可点的重试入口） */
     try{
-      const g=window.__lastProfile||{};
-      const s=g.userStat||{};
-      if($('meFollow'))$('meFollow').textContent=s.followingNum!=null?s.followingNum:'—';
-      if($('meFans'))$('meFans').textContent=s.followerNum!=null?s.followerNum:'—';
-      if($('meLikes'))$('meLikes').textContent=s.momentLikesNum!=null?s.momentLikesNum:'—';
+      const g=profileCache()||{};const s=g.userStat||{};
+      if(s.followingNum!=null||s.followerNum!=null)paintProfile(g);
+      else if(!$('meLoadHint')){
+        const h=document.createElement('button');h.type='button';h.id='meLoadHint';
+        h.textContent='资料还在路上，点一下重试';
+        h.style.cssText='display:inline-block;border:0;background:transparent;color:var(--app-blue);font-size:10.5px;font-weight:700;padding:2px 0;cursor:pointer';
+        h.addEventListener('click',()=>{h.style.display='none';loadMeStats(true);});
+        const hero=document.querySelector('#paneMe .me-hero');if(hero)hero.appendChild(h);
+      }
     }catch(e){}
     /* 未读气泡 */
     let unread=0;try{unread=(window.NOTICES||[]).filter(n=>n&&!n.readTime).length;}catch(e){}
@@ -14049,31 +14099,55 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   });
 
   /* ---------- 11. 用户主页弹层 / 图片查看器 ---------- */
-  async function openUser(uid,name){
-    if(!uid)return;
-    openSheet('userMask');
-    const b=$('userBody');if(!b)return;
-    b.innerHTML='<div class="sh-head"><b>个人主页</b><button type="button" data-close="userMask">关闭</button></div>'
-      +'<div class="uprofile"><div class="uav">?</div><div class="un2">加载中…</div>'
-      +'<div class="ub2">正在看资料</div></div>';
-    let j={};try{j=await window.callAction('GetUserProfile',{userId:uid},{ignoreStop:true})||{};}catch(e){}
-    const ub=(j&&j.userBase)||{},st=(j&&j.userStat)||{};
-    const nm=ub.name||name||'这位用户';
-    const av=(ub.avatarImage&&ub.avatarImage.url)||'';
-    b.innerHTML='<div class="sh-head"><b>个人主页</b><button type="button" data-close="userMask">关闭</button></div>'
+  const USER_PROF_CACHE={};
+  function userProfHtml(uid,nm,av,bio,st){
+    return '<div class="sh-head"><b>个人主页</b><button type="button" data-close="userMask">关闭</button></div>'
       +'<div class="uprofile"><div class="uav">'+(av?'<img src="'+esc(av)+'" referrerpolicy="no-referrer" alt="">':esc(nm.charAt(0)))+'</div>'
-      +'<div class="un2">'+esc(nm)+'</div><div class="ub2">'+esc(ub.bio||'这个人还没写简介')+'</div>'
+      +'<div class="un2">'+esc(nm)+'</div><div class="ub2">'+esc(bio||'这个人还没写简介')+'</div>'
       +'<div class="ust"><div><b>'+(st.followingNum!=null?st.followingNum:'—')+'</b>关注</div>'
       +'<div><b>'+(st.followerNum!=null?st.followerNum:'—')+'</b>被关注</div>'
       +'<div><b>'+(st.momentNum!=null?st.momentNum:'—')+'</b>动态</div></div>'
-      +'<button class="btn primary" type="button" id="upPosts" style="width:100%">📄 看 TA 发过的全部动态</button>'
-      +'<div class="sh-sub" style="margin-top:10px;text-align:center">用户 ID：'+esc(uid)+'</div></div>';
-    const p=$('upPosts');if(p)p.addEventListener('click',()=>{
+      +'<button class="btn primary" type="button" id="upPosts" style="width:100%">看 TA 发过的全部动态</button>'
+      +'<div class="sh-sub" id="upHint" style="margin-top:10px;text-align:center">用户 ID：'+esc(uid)+'</div></div>';
+  }
+  function bindUpPosts(uid){
+    const p=$('upPosts');if(!p)return;
+    p.addEventListener('click',()=>{
       closeSheet('userMask');go('paneFeed');
       const inp=$('targetId'),s=document.querySelector('.stream[data-src="UserMoments"]');
       if(inp)inp.value=uid;if(s)s.click();
       setTimeout(()=>{const b2=$('loadBtn');if(b2)b2.click();},80);
     });
+  }
+  async function openUser(uid,name){
+    if(!uid)return;
+    openSheet('userMask');
+    const b=$('userBody');if(!b)return;
+    const seq=String(uid)+'|'+Date.now();
+    /* ★ 先用卡片上已有的昵称/头像立刻渲染，按钮马上能点，不等网络 */
+    let known=USER_PROF_CACHE[uid]||{};
+    if(!known.name){
+      try{const ps=window.__kimiApi.getPosts()||[];
+        const hit=ps.find(x=>x.authorId===uid);
+        if(hit){known={name:hit.authorName||name,avatar:hit.avatar||''};}
+      }catch(e){}
+    }
+    const nm0=known.name||name||'这位用户',av0=known.avatar||'';
+    b.innerHTML=userProfHtml(uid,nm0,av0,known.bio||'正在补资料…',known.stat||{});
+    bindUpPosts(uid);
+    if(USER_PROF_CACHE[uid]&&USER_PROF_CACHE[uid].stat)return;   /* 缓存命中，秒开 */
+    try{
+      const j=await withTimeout(
+        window.callAction('GetUserProfile',{userId:uid},{ignoreStop:true}),5000,'这位用户的资料');
+      const ub=(j&&j.userBase)||{},st=(j&&j.userStat)||{};
+      const nm=ub.name||nm0,av=(ub.avatarImage&&ub.avatarImage.url)||av0;
+      USER_PROF_CACHE[uid]={name:nm,avatar:av,bio:ub.bio||'',stat:st};
+      if(b.isConnected&&$('userBody')===b&&!document.getElementById('userMask').classList.contains('hidden')){
+        b.innerHTML=userProfHtml(uid,nm,av,ub.bio||'',st);bindUpPosts(uid);
+      }
+    }catch(e){
+      const h=$('upHint');if(h)h.textContent='资料没拉到（'+String(e.message||e).slice(0,12)+'），不影响看 TA 的动态';
+    }
   }
   window.__skinOpenUser=openUser;
   /* 卡片作者头像 / 昵称：长按或点小箭头看资料（不覆盖原「点头像跳作品」） */
@@ -14188,6 +14262,15 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
 
 <script>
 (function(){
+  /* 资料类请求超时包装（本段独立作用域，自己带一份，不依赖别的脚本） */
+  function withTimeout(pr,ms,tag){
+    return new Promise((res,rej)=>{
+      let done=false;
+      const t=setTimeout(()=>{if(done)return;done=true;rej(new Error((tag||'资料')+'超时'));},ms||5000);
+      pr.then(v=>{if(done)return;done=true;clearTimeout(t);res(v);},
+              e=>{if(done)return;done=true;clearTimeout(t);rej(e);});
+    });
+  }
   const $=id=>document.getElementById(id);
   const SV=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
   const IC={
@@ -14414,25 +14497,33 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
       +esc(o.title||o.text.slice(0,26)||'（没标题）')
       +'<small>'+esc(o.text.replace(/\s+/g,' ').slice(0,40)||o.id)+'</small></button>').join('');
   }
-  async function loadMyMoments(){
+  let MP_LOADED=false,MP_BUSY=false;
+  async function loadMyMoments(force){
     const list=$('mpList');if(!list)return;
-    list.innerHTML='<div class="mp-load">正在从 Kimi 拉你发过的动态…</div>';
-    const api=window.__kimiApi;if(!api){list.innerHTML='<div class="mp-load">还没登录好</div>';return;}
+    /* 已经拉过就直接用缓存，秒开；只有点「重新刷新」才联网 */
+    if(MP_LOADED&&!force&&MP.length){mpRender($('mpSearch')?$('mpSearch').value:'');return;}
+    if(MP_BUSY)return;MP_BUSY=true;
+    if(MP.length){mpRender($('mpSearch')?$('mpSearch').value:'');}
+    else list.innerHTML='<div class="mp-load">正在从 Kimi 拉你发过的动态…</div>';
+    const api=window.__kimiApi;if(!api){list.innerHTML='<div class="mp-load">还没登录好</div>';MP_BUSY=false;return;}
     try{
       const me=api.getMe()||{},uid=me.userId||me.id||me.uid||'';
-      const j=await api.callAction('ListFeeds',{category:'FEED_CATEGORY_USER_PUBLISH',userId:uid,pageSize:50});
+      const j=await withTimeout(
+        api.callAction('ListFeeds',{category:'FEED_CATEGORY_USER_PUBLISH',userId:uid,pageSize:50}),
+        7000,'我的动态');
       const arr=api.extractItems(j)||[];
       MP=arr.map(f=>{const m=f.moment||f,c=m.content||{};
         return {id:String(m.id||f.feedId||''),title:String(c.title||'').trim(),
           text:String(c.text||c.excerpt||'').trim(),raw:m};}).filter(o=>o.id);
       if(!MP.length){const own=(api.getPosts()||[]).filter(p=>p.authorId&&uid&&p.authorId===uid);
         MP=own.map(p=>({id:p.id,title:p.title||p.text.slice(0,26),text:p.text,raw:p.raw}));}
+      MP_LOADED=true;
       mpRender($('mpSearch')?$('mpSearch').value:'');
     }catch(e){
       const own=(api.getPosts()||[]);MP=own.map(p=>({id:p.id,title:p.title||p.text.slice(0,26),text:p.text,raw:p.raw}));
       mpRender($('mpSearch')?$('mpSearch').value:'');
-      toast('在线拉取没成功，先显示已加载的');
-    }
+      toast('在线拉取没成功，先显示已加载的，可点「重新刷新」再试');
+    }finally{MP_BUSY=false;}
   }
   function openMP(){const m=$('mpMask');if(m)m.classList.remove('hidden');loadMyMoments();}
   function insertAtCursor(ta,txt){
@@ -14576,6 +14667,7 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
         toast('已插入「'+name+'」');}
       return;
     }
+    if(t.closest('#mpRefresh')){loadMyMoments(true);return;}
     if(t.closest('[data-close="mpMask"]')){const m=$('mpMask');if(m)m.classList.add('hidden');return;}
   },true);
   /* 皮肤层 go() 会在按钮冒泡阶段改标题，这里最后兜回我们的标题 */
