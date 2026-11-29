@@ -1754,6 +1754,36 @@ html[data-skintest] .content{padding-top:56px !important;}
 }
 </style>
 <style id="hubStyle">
+/* WEBTAB_MARK ── Kimi 的对话：遇到 ```html 就是网页，默认渲染、可看源码 ──
+   小窗口 + 独立滚动：外面滑动继续看动态，里面滑动只滚它自己 */
+.ps-webrow{padding-left:33px;margin:-2px 0 8px}
+@media(max-width:560px){.ps-webrow{padding-left:0;padding-right:0}}
+.ps-msg.me+.ps-webrow{padding-left:0;padding-right:33px}
+.ps-autoweb.ps-webcard{background:var(--app-card);border:0;border-radius:14px;
+  overflow:hidden;box-shadow:0 3px 12px rgba(28,52,105,.08)}
+.ps-autobar{display:flex;align-items:center;gap:6px;padding:7px 9px;
+  border-bottom:1px solid var(--app-line);background:var(--app-soft);font-size:10.5px;
+  flex-wrap:wrap}
+.ps-autobar b{flex:1;min-width:0;text-align:right;color:var(--app-dim);font-weight:700;
+  white-space:nowrap}
+.ps-autobar button{border:0;background:var(--app-card);color:var(--app-blue);
+  border-radius:999px;padding:5px 10px;font-size:10px;font-weight:800;cursor:pointer;
+  transition:background .16s,color .16s,transform .14s}
+.ps-autobar button:hover{background:#dbe7ff}
+.ps-autobar button:active{transform:scale(.95)}
+.ps-autobar button.on{background:var(--app-blue);color:#fff}
+.ps-wpane[hidden]{display:none !important}
+.ps-autoweb iframe{display:block;width:100%;height:min(38vh,300px);border:0;
+  background:#fff;overscroll-behavior:contain}
+/* 源码只占一小块，自己上下滚，滚到底也不会带着整页一起滚 */
+.ps-src.ps-wcode{margin:0;padding:10px 12px;background:var(--app-soft);
+  font:10.5px/1.65 ui-monospace,"SF Mono",Menlo,monospace;color:var(--app-dim);
+  max-height:min(24vh,180px);overflow-y:auto;overflow-x:auto;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y pan-x;
+  white-space:pre;word-break:normal;user-select:text;-webkit-user-select:text}
+body.detail-mode .ps-webrow{padding-left:0}
+body.detail-mode .ps-autoweb iframe{height:min(48vh,400px)}
+body.detail-mode .ps-src.ps-wcode{max-height:min(30vh,230px)}
 /* ── 与 Kimi 的绘画 / 对话分享界面 ── */
 .paint-stage{background:var(--app-soft);border:1px solid var(--app-line);border-radius:16px;
   padding:12px;margin:0 0 12px;overflow:hidden}
@@ -1825,6 +1855,124 @@ html body .at-sug{position:absolute;z-index:80;background:var(--app-card);
 html body .at-sug button{display:block;width:100%;text-align:left;border:0;background:transparent;
   color:var(--app-text);font-size:12px;padding:7px 9px;border-radius:9px;cursor:pointer}
 html body .at-sug button:hover,html body .at-sug button.on{background:var(--app-soft);color:var(--app-blue)}
+/* REFBLUE_MARK ══ 参考版观感 · 蓝色版 ══
+   只覆盖颜色/圆角/阴影/字重/按压反馈；绝不碰 position / width / display 布局规则，
+   所以宽屏侧栏、底部 tab、横屏、左上头像+设置、右上搜索全部原样保留。 */
+:root{--app-blue-hov:#2f69ec;--app-blue-ink:#fff;--app-tonal:#e7efff;
+  --app-shadow:0 8px 26px rgba(28,52,105,.09),0 2px 6px rgba(28,52,105,.05);
+  --app-shadow-hi:0 14px 38px rgba(28,52,105,.16)}
+/* 卡片：20px 圆角、无描边、柔和阴影（参考版 .card） */
+html body .panel,html body .card,html body .onboard,html body .notice-card,
+html body .nitem,html body .hunt-hit,html body .post,html body .stat,
+html body .risk-card,html body .hub-me,html body .sr-card,html body .paint-stage{
+  border-radius:20px !important;border:1px solid transparent !important;
+  box-shadow:var(--app-shadow) !important}
+html body .post:hover,html body .nitem:hover,html body .sr-card:hover{
+  box-shadow:var(--app-shadow-hi) !important}
+/* 主按钮：实心胶囊 + hover 变深 + 按下回弹（参考版 .btn-f） */
+html body .btn.primary,html body .btn-f,html body #linkInsert,
+html body .hubacts button[data-hub="detail"],html body .pub-submit{
+  border:0 !important;border-radius:999px !important;
+  background:linear-gradient(135deg,#4b86ff,#6a5bff) !important;
+  color:var(--app-blue-ink) !important;font-weight:700 !important;
+  box-shadow:0 6px 16px rgba(59,123,255,.28) !important;
+  transition:background .18s,transform .14s,box-shadow .18s !important}
+html body .btn.primary:hover,html body .btn-f:hover,html body #linkInsert:hover{
+  background:var(--app-blue-hov) !important}
+html body .btn.primary:active,html body #linkInsert:active{transform:scale(.97)}
+/* 次级按钮 / chip：tonal 胶囊 */
+html body .btn.mini:not(.primary):not(.ok),html body .btn:not(.primary):not(.ok),html body .nbtn,html body .hubacts button,
+html body .hub-cbar button,html body .guesschip,html body .fchip,
+html body .seg button,html body .stream,html body .at-btn{
+  border:0 !important;border-radius:999px !important;
+  background:var(--app-tonal) !important;color:var(--app-blue) !important;
+  font-weight:700;transition:background .18s,transform .14s}
+html body .btn.mini:not(.primary):hover,html body .nbtn:hover,html body .hubacts button:hover,
+html body .seg button:hover{background:#dbe7ff !important}
+html body .btn.mini:active,html body .nbtn:active,html body .hubacts button:active{transform:scale(.96)}
+html body .seg button.on{background:var(--app-blue) !important;color:#fff !important}
+html body .nbtn.done{background:#e8f6ee !important;color:#2e9e6b !important}
+/* 输入框：无边框凹陷 + 蓝色聚焦光环（参考版 input/textarea） */
+html body input[type=text],html body input[type=search],html body input[type=number],
+html body textarea,html body select{
+  border:0 !important;background:var(--app-soft) !important;border-radius:13px !important;
+  color:var(--app-text) !important;outline:none !important;
+  transition:background-color .18s,box-shadow .18s}
+html body input[type=text]:focus,html body textarea:focus,html body select:focus{
+  background:var(--app-card) !important;box-shadow:0 0 0 2px var(--app-blue) !important}
+/* 下拉：自绘蓝色圆底箭头，去掉系统箭头 */
+html body select{appearance:none;-webkit-appearance:none;-moz-appearance:none;
+  padding:9px 40px 9px 13px !important;min-height:40px;font-weight:600;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Ccircle%20cx='12'%20cy='12'%20r='11'%20fill='%23dbe7ff'/%3E%3Cpath%20d='M7%2010l5%205%205-5'%20fill='none'%20stroke='%233b7bff'%20stroke-width='2.2'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-repeat:no-repeat !important;background-position:right 9px center !important;
+  background-size:22px 22px !important}
+html body select option{background:var(--app-card);color:var(--app-text);padding:8px}
+/* 弹窗 / 资料页：18px 圆角 + 阴影 */
+html body .sheetmask .sheet,html body .cmdbox,html body .modal{
+  border-radius:20px !important;border:0 !important;box-shadow:var(--app-shadow-hi) !important}
+html body .sh-head b{font-size:16px;font-weight:800;letter-spacing:-.2px}
+html body .uprofile .uav{box-shadow:0 0 0 4px var(--app-tonal)}
+html body .uprofile .ust div{background:var(--app-soft);border-radius:14px}
+/* 详情页：参考版大标题 + 舒展正文；不改动详情模式布局 */
+body.detail-mode .post.hub-current .ptext.rich{font-size:14.5px;line-height:1.75}
+body.detail-mode .post.hub-current .ptitle{font-size:20px;font-weight:800;line-height:1.4;
+  letter-spacing:.2px;margin-bottom:10px}
+body.detail-mode .post.hub-current .pauthor{font-weight:700}
+/* 顶部栏：轻微毛玻璃 + 底部细线 */
+html body .apptop{background:color-mix(in srgb,var(--app-card) 92%,transparent) !important;
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--app-line) !important}
+/* 小标题的圆点步骤感（参考版 .step） */
+html body .setgrp .gt::before,html body .refbox .fl{
+  font-weight:800;color:var(--app-blue)}
+/* 顶部账户胶囊 */
+html body #acctChip{display:inline-flex;align-items:center;gap:5px;height:32px;
+  padding:0 11px;border:0;border-radius:999px;background:var(--app-tonal);
+  color:var(--app-blue);font-size:11px;font-weight:800;cursor:pointer;
+  max-width:132px;white-space:nowrap;overflow:hidden;flex:none;
+  transition:background .18s,transform .14s}
+html body #acctChip:hover{background:#dbe7ff}
+html body #acctChip:active{transform:scale(.96)}
+html body #acctChip .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+html body #acctChip svg{width:12px;height:12px;flex:none}
+@media(max-width:520px){html body #acctChip{max-width:92px;padding:0 9px}}
+/* 账户管理面板 */
+html body .acct-item{display:flex;align-items:center;gap:8px;padding:10px 11px;
+  border:0;border-radius:14px;background:var(--app-soft);margin-bottom:7px}
+html body .acct-item.cur{background:var(--app-tonal);box-shadow:inset 0 0 0 2px var(--app-blue)}
+html body .acct-item .ai{width:32px;height:32px;border-radius:50%;flex:none;
+  background:var(--app-blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:12px}
+html body .acct-item .an2{flex:1;min-width:0;font-size:12.5px;font-weight:700;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .acct-item .an2 small{display:block;font-size:10px;color:var(--app-dim);font-weight:400}
+html body .acct-item button{border:0;border-radius:999px;background:var(--app-card);
+  color:var(--app-blue);font-size:10.5px;font-weight:700;padding:6px 9px;cursor:pointer;flex:none}
+html body .acct-item button.del{color:#d33}
+html body .acct-add{width:100%;border:0;border-radius:999px;padding:11px 16px;
+  background:var(--app-blue);color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+html body #acctNewName,html body #acctNewRt{margin-bottom:8px !important}
+/* 引用链接器：参考版 .ed-preview / .lk-list 观感 */
+html body .refbox{border-radius:16px !important;overflow:hidden}
+html body .refbox>summary{border-radius:999px;background:var(--app-tonal);
+  color:var(--app-blue);font-weight:700;padding:8px 12px;list-style:none;cursor:pointer}
+html body .refbox .panel{border-radius:16px !important;margin-top:8px}
+/* 真实类名（源层 refPanelHtml / refMarksHtml / refPreviewHtml） */
+html body .refprev{background:var(--app-soft);border:0;border-radius:14px;
+  padding:10px 12px;font-size:12px;line-height:1.7;color:var(--app-text);margin:8px 0}
+html body .refprev .rp-k{display:block;font-size:10px;color:var(--app-dim);
+  font-weight:800;letter-spacing:.2px;margin:7px 0 4px}
+html body .refprev .rp-k:first-child::before{content:"效果预览 · "}
+html body .refprev .rich-inline .lk,html body .refprev [class*="link"]{color:var(--app-blue);font-weight:700}
+html body .refprev .refbody{display:block;background:var(--app-card);border:0;border-radius:11px;
+  padding:9px 11px;font:10.5px/1.6 ui-monospace,Menlo,monospace;color:var(--app-dim);
+  max-height:150px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+html body .refmarks{background:var(--app-soft);border:0;border-radius:14px;
+  padding:8px 11px;margin:6px 0 9px}
+html body .refmk{background:var(--app-card);border:0;border-radius:11px;
+  padding:7px 10px;margin:5px 0;box-shadow:0 1px 4px rgba(28,52,105,.05)}
+html body .refmk b{color:var(--app-blue)}
+html body .refmk button{background:var(--app-tonal) !important;color:var(--app-blue) !important;
+  border-radius:999px !important;width:22px;height:22px}
+html body .lk-prev,html body .lk-list{border-radius:12px !important}
 /* ── 宽屏 / 横屏：左侧常驻导航，右侧铺满（横屏不再只剩一根窄柱） ── */
 .hubside{display:none;position:fixed;z-index:920;top:0;left:0;bottom:0;width:232px;
   flex-direction:column;gap:4px;padding:26px 14px 18px;
@@ -1934,10 +2082,57 @@ body.detail-mode .subbox textarea[data-role="commentInput"]:focus{min-height:110
 body.detail-mode .guessrow{order:-1;}
 
 /* ── 搜索页 ── */
-.searchbar{display:flex;gap:8px;margin-bottom:12px;}
-.searchbar input{flex:1;padding:11px 14px;border:1px solid var(--app-line);border-radius:12px;
-  background:var(--app-card);color:var(--app-text);font-size:14px;outline:none;}
-.searchbar input:focus{border-color:var(--app-blue);}
+/* SIDESEARCH_MARK ── 重做搜索框 ──
+   源层 .btn{width:100%} 会撑满整条，所以这里全部用 !important 钉死：
+   输入框 flex:1 拿大头，按钮 flex:0 0 auto 只占自己那一小截。 */
+html body .searchbar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:nowrap}
+html body .sb-field{display:flex;align-items:center;gap:8px;flex:1 1 auto !important;
+  min-width:0 !important;max-width:100%;height:42px;padding:0 11px;
+  background:var(--app-soft);border:0;border-radius:999px;transition:background .18s,box-shadow .18s}
+html body .sb-field:focus-within{background:var(--app-card);
+  box-shadow:0 0 0 2px var(--app-blue)}
+html body .sb-field>svg{width:17px;height:17px;flex:none;color:var(--app-blue)}
+html body .sb-field #hubSearchInput{flex:1 1 auto !important;width:auto !important;
+  min-width:0 !important;max-width:100% !important;padding:0 !important;margin:0 !important;
+  border:0 !important;background:transparent !important;box-shadow:none !important;
+  border-radius:0 !important;font-size:16px !important;line-height:1.4;
+  color:var(--app-text) !important;outline:none !important}
+html body .sb-field #hubSearchInput:focus{background:transparent !important;box-shadow:none !important}
+html body .sb-x{width:22px;height:22px;flex:none;border:0;border-radius:50%;
+  background:var(--app-card);color:var(--app-dim);font-size:14px;line-height:1;
+  cursor:pointer;display:none;place-items:center;padding:0}
+html body .sb-x.show{display:grid}
+html body .sb-x:hover{color:var(--app-blue)}
+html body .searchbar #searchGo{flex:0 0 auto !important;width:auto !important;
+  min-width:0 !important;max-width:130px !important;margin:0 !important;
+  display:inline-flex !important;align-items:center;justify-content:center;gap:6px;
+  white-space:nowrap;padding:11px 16px !important;border-radius:999px !important;
+  font-size:13px;font-weight:800}
+html body .searchbar #searchGo svg{width:14px;height:14px;flex:none}
+@media(max-width:420px){html body .searchbar #searchGo{padding:11px 13px !important}}
+
+/* 左侧栏：品牌下面直接给一个能打字的搜索框（宽屏才有侧栏） */
+html body .hs-search{display:flex;align-items:center;gap:7px;margin:2px 2px 14px;
+  height:38px;padding:0 11px;background:var(--app-soft);border:0;border-radius:999px;
+  transition:background .18s,box-shadow .18s}
+html body .hs-search:focus-within{background:var(--app-card);
+  box-shadow:0 0 0 2px var(--app-blue)}
+html body .hs-search>svg{width:15px;height:15px;flex:none;color:var(--app-blue)}
+html body .hs-search #sideSearch{flex:1 1 auto !important;width:auto !important;
+  min-width:0 !important;max-width:100% !important;padding:0 !important;margin:0 !important;
+  border:0 !important;background:transparent !important;box-shadow:none !important;
+  border-radius:0 !important;font-size:12.5px !important;color:var(--app-text) !important;
+  outline:none !important}
+html body .hs-search #sideSearch:focus{background:transparent !important;box-shadow:none !important}
+html body .hs-search .hs-sx{width:18px;height:18px;flex:none;border:0;border-radius:50%;
+  background:var(--app-card);color:var(--app-dim);font-size:12px;line-height:1;
+  cursor:pointer;display:none;place-items:center;padding:0}
+html body .hs-search .hs-sx.show{display:grid}
+html body .hs-search .hs-sgo{width:22px;height:22px;flex:none;border:0;border-radius:50%;
+  background:var(--app-blue);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+html body .hs-search .hs-sgo svg{width:12px;height:12px;color:#fff}
+@media(max-width:980px){html body .hs-search{display:none !important}}
+
 .hub-empty{padding:30px 12px;text-align:center;color:var(--app-dim);font-size:13px;}
 .sr-card{background:var(--app-card);border:1px solid var(--app-line);border-radius:16px;
   padding:13px;margin-bottom:10px;cursor:pointer;}
@@ -2045,8 +2240,9 @@ html body textarea:focus,html body select:focus{
 }
 html body select{
   appearance:none;-webkit-appearance:none;padding-right:34px !important;
-  background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Ccircle%20cx='12'%20cy='12'%20r='11'%20fill='%23eaf1ff'/%3E%3Cpath%20d='M7%2010l5%205%205-5'%20fill='none'%20stroke='%233b7bff'%20stroke-width='2.2'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat:no-repeat;background-position:right 9px center;background-size:18px 18px;
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Ccircle%20cx='12'%20cy='12'%20r='11'%20fill='%23eaf1ff'/%3E%3Cpath%20d='M7%2010l5%205%205-5'%20fill='none'%20stroke='%233b7bff'%20stroke-width='2.2'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-repeat:no-repeat !important;background-position:right 9px center !important;
+  background-size:18px 18px !important;
 }
 html body select option{background:var(--app-card);color:var(--app-text)}
 /* 分段控件：一条会滑动的指示块，按钮本身透明 */
@@ -2161,6 +2357,12 @@ html body .ptext a,html body .rich-plain a,html body .rich-inline a{
 .av-more .av-f{margin-top:9px}
 .av-more label{display:block;font-size:10.5px;color:var(--app-dim);margin:0 0 4px;font-weight:600}
 .av-more input[type=text],.av-more select{width:100%;font-size:11px}
+.av-prof{margin:12px 0 4px;padding:11px 12px;background:var(--app-soft);
+  border:0;border-radius:14px}
+.av-prof-t{font-size:11.5px;font-weight:800;color:var(--app-text);margin-bottom:8px}
+.av-prof-t small{display:block;font-size:10px;color:var(--app-dim);font-weight:400;margin-top:2px}
+.av-prof input{margin-bottom:7px !important;font-size:12px}
+.av-prof .av-res{margin-top:7px}
 .av-note{font-size:10.5px;color:var(--app-dim);line-height:1.65;
   background:var(--app-soft);border-radius:10px;padding:9px 11px;margin-top:10px}
 .av-note b{color:var(--app-text)}
@@ -5951,6 +6153,110 @@ function safeHttp(u){
   if(t.slice(0,2)==='//') t='https:'+t;
   return /^https?:\/\//i.test(t) ? t : '';
 }
+/* WEBFONT_MARK ── 遇到 ```html … ``` 就说明 Kimi 给的是一整个网页 */
+function extractWebBlocks(t){
+  const src=String(t==null?'':t), webs=[];
+  /* 三反引号 / 波浪线围栏，语言标记 html / htm 可有可无 */
+  /* 闭合标记必须独立成行，且引号要成对（""…""），
+     否则 HTML 属性里的单个 " 会把网页提前截断 */
+  const OPEN='(?:`{1,3}|~{3,}|["\']{2,})';
+  const CLOSE='\\r?\\n[ \t]*(?:`{1,3}|~{3,}|["\']{2,})[ \t]*(?=\\r?\\n|$)';
+  const re=new RegExp(OPEN+'[ \t]*(?:html|htm|HTML|Htm)[ \t]*[\r\n]+([\s\S]*?)'+CLOSE,'g');
+  let rest=src.replace(re,(all,code)=>{
+    const k=String(code||'').trim();
+    if(/<(!doctype|html|head|body|style|div|section|main|table|form|button|input|h[1-6]|p|span|svg|canvas|ul|ol|video)\b/i.test(k)
+       || /^\s*</.test(k)){webs.push(k);return '\n';}
+    return all;
+  });
+  /* 兼容截图里那种只剩一两个反引号、或压根没闭合围栏的情况：
+     只要出现完整 HTML 文档标记，就从那里一直收到底（网页一般在回答最后） */
+  if(!webs.length){
+    const m=src.match(/[\s\S]*?(<!doctype\s+html[\s\S]*|<html\b[\s\S]*)/i);
+    if(m&&m[1]){
+      const raw=m[1].replace(/(?:`{1,3}|~{3,}|["\']{1,2})\s*$/g,'').trim();
+      if(raw){webs.push(raw);rest=src.slice(0,src.indexOf(m[1]));}
+    }
+  }
+  /* 清掉残留的孤立围栏行，别让气泡里出现 ```html 这种符号 */
+  rest=rest.replace(/^\s*(?:`{1,3}|~{3,}|["\']{1,2})\s*(?:html|htm)?\s*["\']{0,2}\s*$/gim,'')
+           .replace(/\n{3,}/g,'\n\n').trim();
+  return {text:rest,webs:webs};
+}
+/* 从原始源码里把 <style> 抽出来：原网页自带的搜索框/渐变/圆角/flex 全靠它。
+   sanitizeHtml 会丢掉 style/script，所以必须单独捞，否则渲染出来就只剩一堆裸控件。 */
+function webCssFrom(raw){
+  const out=[],re=/<style\b[^>]*>([\s\S]*?)<\/style>/gi;let m;
+  while((m=re.exec(String(raw||'')))){
+    let css=String(m[1]||'')
+      .replace(/<\/style/gi,'').replace(/</g,'')          /* 防止提前闭合 style */
+      .replace(/javascript\s*:/gi,'').replace(/expression\s*\(/gi,'');
+    if(css.trim())out.push(css);
+  }
+  return out.join('\n');
+}
+const WEB_BASE_CSS='*{box-sizing:border-box}'
+  +'html,body{margin:0;padding:0;overflow-x:hidden;overscroll-behavior:contain;'
+  +'-webkit-text-size-adjust:100%}'
+  +'body{font:14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;'
+  +'color:#1c2430;background:#fff}'
+  +'img,video,canvas,svg,table{max-width:100%;height:auto}a{color:#3569e8}';
+const WEB_LIGHT_CSS='input,button,select,textarea{font:inherit;max-width:100%}'   /* 仅无自带样式时兜底 */
+  +'h1,h2,h3,h4{margin:0 0 9px}table{border-collapse:collapse}'
+  +'pre{background:#f4f6fa;padding:10px;border-radius:8px;overflow:auto}';
+/* 小屏里常见的「搜索框被一个超宽按钮挤成一条」：让输入控件至少留够宽度。
+   放在原网页 CSS 之后、只在窄屏生效；宽屏完全保持作者原本的设计。 */
+/* 关键修正（第二轮）：之前按 class 名猜没命中，且规则写在 @media 里，
+   用户是在宽屏看的 → 按钮仍占 56%、输入框被挤成小椭圆，比例还是反的。
+   现在不分屏宽、只认结构：容器直接有按钮且里面有输入框时，
+   输入框 flex:1 拿满剩余、按钮 flex:0 0 auto 收成一小截。
+   不用 vw，所以宽屏/横屏/手机都翻正。 */
+const WEB_SMALL_CSS=
+  'input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden])'
+  +':not([type=submit]):not([type=button]):not([type=reset]),select,textarea{'
+  +'box-sizing:border-box;max-width:100%;min-width:0}'
+  +':is(form,div,section,header,label,fieldset,nav,main,li):has(> button)'
+  +' input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden])'
+  +':not([type=submit]):not([type=button]):not([type=reset]){'
+  +'flex:1 1 auto !important;flex-basis:auto !important;width:auto !important;'
+  +'min-width:0 !important;max-width:100% !important}'
+  +':is(form,div,section,header,label,fieldset,nav,main,li):has(> button) > button,'
+  +':is(form,div,section,header,label,fieldset,nav,main,li):has(> button) [role=button]{'
+  +'flex:0 0 auto !important;width:auto !important;max-width:min(38%,200px) !important;'
+  +'white-space:nowrap !important}';
+/* 网页专用清洗：srcdoc 在 sandbox 里（无 allow-scripts / 无 allow-forms），
+   所以可以放心保留 button / input / select 这些交互控件与它们自带的 class。
+   用 sanitizeHtml 会把它们全丢掉，搜索框就只剩一个空壳——那正是之前的问题。 */
+function webBodyHtml(html){
+  let s=String(html||'');
+  s=s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
+     .replace(/<iframe\b[^>]*>[\s\S]*?<\/iframe>/gi,'')
+     .replace(/<object\b[\s\S]*?<\/object>/gi,'')
+     .replace(/<embed\b[^>]*>/gi,'')
+     .replace(/<link\b[^>]*>/gi,'')
+     .replace(/<meta\b[^>]*>/gi,'')
+     .replace(/<base\b[^>]*>/gi,'')
+     .replace(/\son\w+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi,'')
+     .replace(/\s(?:href|src|action|formaction)\s*=\s*(?:"|')\s*javascript:[^"']*(?:"|')/gi,'')
+     .replace(/<\/?(?:html|body|doctype)\b[^>]*>/gi,'');
+  return s;
+}
+function webHasContent(raw){
+  return /<[a-z][a-z0-9]*\b/i.test(String(raw||'')) || String(raw||'').trim().length>0;
+}
+function buildWebDoc(raw){
+  const src=String(raw||'');
+  const own=webCssFrom(src);
+  /* 去掉 head 整块（title/meta 不该出现在 body 里），style 已经单独捞过了 */
+  const noHead=src.replace(/<head\b[^>]*>[\s\S]*?<\/head>/gi,'');
+  const body=webBodyHtml(noHead);
+  const doc='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
+    +'<meta name="viewport" content="width=device-width,initial-scale=1">'
+    +'<style>'+WEB_BASE_CSS+'</style>'
+    +(own?'<style>'+own+'</style>':'<style>'+WEB_LIGHT_CSS+'</style>')
+    +'<style>'+WEB_SMALL_CSS+'</style>'
+    +'</'+'head><body>'+body+'</'+'body></html>';
+  return {doc:doc,source:src};
+}
 function chatSegs(s, ci){
   const seg=[];
   if(ci && Array.isArray(ci.segments) && ci.segments.length){
@@ -5978,13 +6284,17 @@ function chatSegs(s, ci){
   const fin=out.length?out:seg;
   /* Kimi 的回答里常直接带一段 HTML 网页：气泡只留人话，网页交给界面渲染 */
   return fin.map(x=>{
-    const t=String(x.text||''), m=t.match(/<\s*[a-z][a-z0-9]*(\s|\/|>)/i);
-    if(!m)return x;
-    return {role:x.role,text:t.slice(0,m.index).trim(),web:t.slice(m.index)};
+    const ex=extractWebBlocks(String(x.text||''));
+    const webs=ex.webs.slice();
+    let rest=ex.text;
+    /* 兼容老数据：回答里直接裸贴一段 HTML（没有围栏） */
+    const m=rest.match(/<\s*[a-z][a-z0-9]*(\s|\/|>)/i);
+    if(m){webs.push(rest.slice(m.index));rest=rest.slice(0,m.index).trim();}
+    return {role:x.role,text:rest,webs:webs,web:webs[0]||''};
   });
 }
 function chatInline(t){
-  let z=esc(String(t||''));
+  let z=esc(extractWebBlocks(String(t||'')).text);
   z=z.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
   z=z.replace(/(https?:\/\/[^\s<]+)/g,u=>'<a href="'+esc(safeHttp(u)||'#')+'" target="_blank" rel="noopener noreferrer nofollow">'+esc(u)+'</a>');
   return z.replace(/\n/g,'<br>');
@@ -6003,6 +6313,28 @@ function collectPaintImgs(m,cc){
   add(hf.coverImage);add(ok.coverImage);
   return out.slice(0,6);
 }
+/* KIMICHAT_MARK：对话里检测到 HTML 格式 → 自动渲染成网页。
+   srcdoc 里放白名单清洗后的结构（标题/段落/表格/图片/链接都在），
+   sandbox 不含 allow-scripts，所以不会有脚本报错，也不给别人动态注入的机会。 */
+/* 小卡片：默认预览；点「看源码」换成只占一小块、能自己上下滚的代码窗。
+   外面滑动继续看别的动态，里面滑动只滚代码（overscroll-behavior:contain）。 */
+function psAutoWeb(raw, key){
+  const src=String(raw||'');
+  const built=buildWebDoc(src);
+  if(!webHasContent(src)) return '';
+  return '<div class="ps-autoweb ps-webcard" data-psautoweb="'+esc(key)+'">'
+    +'<div class="ps-autobar">'
+    +'<button type="button" class="on" data-webtab="preview" data-pskey="'+esc(key)+'">预览</button>'
+    +'<button type="button" data-webtab="code" data-pssrc="'+esc(key)+'" data-pskey="'+esc(key)+'">看源码</button>'
+    +'<button type="button" data-webcopy="'+esc(key)+'">复制代码</button>'
+    +'<button type="button" data-psview="'+esc(key)+'">新标签打开</button>'
+    +'<b>网页</b></div>'
+    +'<div class="ps-wpane ps-wpreview" data-pspane="preview">'
+    +'<iframe title="对话里的网页" loading="lazy" referrerpolicy="no-referrer"'
+    +' sandbox="allow-popups allow-same-origin" srcdoc="'+esc(built.doc)+'"></iframe></div>'
+    +'<pre class="ps-wpane ps-src ps-wcode" data-pspane="code" hidden>'+esc(built.source)+'</pre>'
+    +'</div>';
+}
 function paintStageHtml(p, i){
   const r=p.raw||p.body||{}, m=(r.moment&&typeof r.moment==='object'&&!('content' in r))?r.moment:r;
   const c=(m&&m.content)||{}, ci=c.chatInfo||m.chatInfo||(m.chatShareInfo&&m.chatShareInfo.chatInfo)||{};
@@ -6019,32 +6351,41 @@ function paintStageHtml(p, i){
   let inlineWeb='';
   if(mh){
     const rawHtml=text.slice(mh.index);
-    const safe=sanitizeHtml(rawHtml);
+    const safe=webBodyHtml(rawHtml);
     const has=String(safe||'').replace(/<[^>]*>/g,'').trim()
-      || /<(img|a|iframe|video|table|ul|ol|h[1-6]|p|div|button|canvas|svg)\b/i.test(String(safe||''));
-    if(has)inlineWeb=safe;
+      || /<(img|a|iframe|video|table|ul|ol|h[1-6]|p|div|button|canvas|svg|input|form)\b/i.test(String(safe||''));
+    if(has)inlineWeb=rawHtml;   /* 留原始，buildWebDoc 才捞得到 <style> */
   }
-  const segWeb=segs.map(x=>x.web||'').filter(Boolean).join('\n');
-  if(segWeb&&!inlineWeb){
-    const safe=sanitizeHtml(segWeb);
-    const has=String(safe||'').replace(/<[^>]*>/g,'').trim()
-      || /<(img|a|iframe|video|table|ul|ol|h[1-6]|p|div|button|canvas|svg)\b/i.test(String(safe||''));
-    if(has)inlineWeb=safe;
-  }
-  const hasChat=segs.length>0;
-  if(!marked&&!hasChat&&!webUrl&&!sid&&!imgs.length&&!inlineWeb)return '';
+  /* 逐段收：哪一段（通常是 Kimi 的回答）里出现 HTML，就在那一段下面自动出网页 */
   const stageId='ps'+String(i).replace(/[^0-9a-zA-Z_-]/g,'');
+  const autoWebs=[], top=extractWebBlocks(text);
+  segs.forEach((sg,k)=>{
+    const list=(sg.webs&&sg.webs.length)?sg.webs:(sg.web?[sg.web]:[]);
+    list.forEach((w,j)=>{if(w&&webHasContent(w))autoWebs.push({raw:w,key:stageId+'-w'+k+'-'+j});});
+  });
+  /* 正文里（非对话段）直接贴的 ```html 块也要出卡片 */
+  top.webs.forEach((w,j)=>{
+    if(!autoWebs.some(a=>a.raw===w))autoWebs.push({raw:w,key:stageId+'-t'+j});
+  });
+  if(!autoWebs.length&&inlineWeb)autoWebs.push({raw:inlineWeb,key:stageId+'-w0'});
+  const hasChat=segs.length>0;
+  if(!marked&&!hasChat&&!webUrl&&!sid&&!imgs.length&&!autoWebs.length)return '';
   let h='<div class="paint-stage" data-ps="'+esc(stageId)+'" data-sid="'+esc(sid)+'"'
     +' data-url="'+esc(webUrl)+'">';
-  h+='<div class="ps-head"><span class="ps-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/></svg></span>'
-    +'<b>与 Kimi 的绘画 · 对话作品</b><span class="ps-tag">'+(webUrl||sid?'含网页作品':'对话分享')+'</span></div>';
+  h+='<div class="ps-head"><span class="ps-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 9 9 0 0 1-3.8-.8L3 21l1.8-5.2A8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5z"/><path d="M8.5 11.5h7M8.5 8h4"/></svg></span>'
+    +'<b>Kimi 的对话</b><span class="ps-tag">'+(autoWebs.length||webUrl||sid?'检测到网页':'对话')+'</span></div>';
   if(hasChat){
-    h+='<div class="ps-chat">'+segs.slice(0,8).map(sg=>
-      '<div class="ps-msg '+(sg.role==='u'?'me':'kimi')+'"><span class="ps-who">'
-      +(sg.role==='u'?'我':'Kimi')+'</span><div class="ps-bub">'+chatInline(sg.text)+'</div></div>').join('')+'</div>';
+    h+='<div class="ps-chat">'+segs.slice(0,8).map((sg,k)=>{
+      const list=(sg.webs&&sg.webs.length)?sg.webs:(sg.web?[sg.web]:[]);
+      const cards=list.map((w,j)=>w&&webHasContent(w)
+        ? '<div class="ps-webrow">'+psAutoWeb(w,stageId+'-w'+k+'-'+j)+'</div>' : '').join('');
+      return '<div class="ps-msg '+(sg.role==='u'?'me':'kimi')+'"><span class="ps-who">'
+        +(sg.role==='u'?'我':'Kimi')+'</span><div class="ps-bub">'+chatInline(sg.text)+'</div></div>'
+        +cards;
+    }).join('')+'</div>';
   }
-  if(inlineWeb){
-    h+='<div class="ps-sub">网页内容</div><div class="ps-web ps-inline">'+inlineWeb+'</div>';
+  if(!hasChat&&autoWebs.length){
+    h+='<div class="ps-sub">网页 · 自动渲染</div>'+autoWebs.map(w=>psAutoWeb(w.raw,w.key)).join('');
   }
   if(webUrl||sid){
     h+='<div class="ps-webbox" data-psbox="'+esc(stageId)+'">'
@@ -6063,7 +6404,7 @@ function paintStageHtml(p, i){
 }
 /* 把标记行从普通正文里去掉，避免界面下面又摊一遍符号 */
 function stripChatMarks(s){
-  let t=String(s||'').split('\n').filter(ln=>{
+  let t=extractWebBlocks(String(s||'')).text.split('\n').filter(ln=>{
     const x=ln.trim();
     return !/^MOMENT_SOURCE_CHAT\b/i.test(x)&&!/^MOMENT_TYPE_CHAT\b/i.test(x)
       &&!/^CHAT_ROLE_(USER|ASSISTANT|SYSTEM)\b/i.test(x);
@@ -6284,8 +6625,125 @@ function setProgress(msg) {
 /* ==================== 令牌 ==================== */
 let tokens = { access: '', refresh: '' };
 try { const raw = localStorage.getItem(KEY); if (raw) tokens = JSON.parse(raw); } catch (e) {}
-function saveTokens(t) { tokens = t; localStorage.setItem(KEY, JSON.stringify(t)); }
-function clearTokens() { tokens = { access:'', refresh:'' }; localStorage.removeItem(KEY); }
+/* KFP_ACCOUNTS_MARK：完整多账户
+   - kfp_accounts：账户数组；kfp_active_account：当前账户 id
+   - kfp_session 保持兼容（旧版与所有测试都往里放 access/refresh）
+   - 每个账户独享 kfp_scope_{id}：去重名单、草稿、命中表、设置等全量隔离
+   - 没有账户列表时自动从现有 kfp_session 建一个「账户 1」，老用法不受影响 */
+const ACC_KEY='kfp_accounts', ACC_ACTIVE='kfp_active_account', SCOPE_PREFIX='kfp_scope_';
+function accList(){
+  try{const a=JSON.parse(localStorage.getItem(ACC_KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}
+}
+function accSaveList(l){try{localStorage.setItem(ACC_KEY,JSON.stringify(l||[]));}catch(e){}}
+function accId(){try{return localStorage.getItem(ACC_ACTIVE)||'';}catch(e){return '';}}
+function accCurrent(){const id=accId();return accList().find(a=>a&&a.id===id)||null;}
+function accEnsure(){
+  let l=accList();
+  if(!l.length){
+    const t=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return {};}})();
+    if(t.access||t.refresh){
+      const a={id:'a'+Date.now().toString(36)+'base',name:'账户 1',addedAt:Date.now(),
+        refreshToken:t.refresh||'',accessToken:t.access||'',accessExp:0};
+      l=[a];accSaveList(l);try{localStorage.setItem(ACC_ACTIVE,a.id);}catch(e){}
+      return a;
+    }
+    return null;
+  }
+  if(!accCurrent()){try{localStorage.setItem(ACC_ACTIVE,l[0].id);}catch(e){}return l[0];}
+  return accCurrent();
+}
+/* 把当前账户的凭证写回列表（saveTokens 后自动调用） */
+function accSyncTokens(){
+  const a=accEnsure();if(!a)return;
+  const l=accList(),k=l.findIndex(x=>x&&x.id===a.id);if(k<0)return;
+  l[k].accessToken=tokens.access||'';l[k].refreshToken=tokens.refresh||'';
+  l[k].accessExp=(()=>{try{const q=tokens.access.split('.')[1];
+    return JSON.parse(atob(q.replace(/-/g,'+').replace(/_/g,'/'))).exp||0;}catch(e){return 0;}})();
+  accSaveList(l);
+}
+function scopeKeys(){
+  const out=[];try{for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);
+    if(k&&/^kfp_/.test(k)&&k!==ACC_KEY&&k!==ACC_ACTIVE&&k.indexOf(SCOPE_PREFIX)!==0&&k!=='kfp_session')out.push(k);
+  }}catch(e){}
+  return out;
+}
+function scopeSnapshot(){
+  const a=accEnsure();if(!a)return;
+  const o={};scopeKeys().forEach(k=>{try{o[k]=localStorage.getItem(k);}catch(e){}});
+  try{localStorage.setItem(SCOPE_PREFIX+a.id,JSON.stringify(o));}catch(e){}
+}
+function scopeApply(id){
+  scopeKeys().forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+  try{const o=JSON.parse(localStorage.getItem(SCOPE_PREFIX+id)||'{}')||{};
+    Object.keys(o).forEach(k=>{if(o[k]!=null)localStorage.setItem(k,o[k]);});}catch(e){}
+}
+const KAccounts={
+  list:()=>{accEnsure();return accList();},
+  current:()=>accEnsure(),
+  id:()=>{const a=accEnsure();return a?a.id:'';},
+  name:()=>{const a=accEnsure();return a?a.name:'账户 1';},
+  /* 图形化添加：给一个 refresh_token + 名字，立刻换 access 并切换过去 */
+  async add(rt,name){
+    rt=String(rt||'').trim();if(!rt)throw new Error('先填 refresh_token');
+    const l=accList();let a=l.find(x=>x&&x.refreshToken===rt);
+    if(!a){a={id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+      name:String(name||('账户 '+(l.length+1))).trim()||('账户 '+(l.length+1)),
+      addedAt:Date.now(),refreshToken:rt,accessToken:'',accessExp:0};l.push(a);}
+    else if(name)a.name=String(name).trim();
+    accSaveList(l);await KAccounts.switchTo(a.id);return a;
+  },
+  rename(id,name){
+    const l=accList(),a=l.find(x=>x&&x.id===id);if(!a)return false;
+    a.name=String(name||'').trim()||a.name;accSaveList(l);
+    if(id===accId())try{localStorage.setItem(ACC_KEY,JSON.stringify(l));}catch(e){}
+    return true;
+  },
+  remove(id){
+    const l=accList().filter(x=>x&&x.id!==id);accSaveList(l);
+    try{localStorage.removeItem(SCOPE_PREFIX+id);}catch(e){}
+    if(id===accId()){
+      const n=l[0];
+      if(n)return KAccounts.switchTo(n.id);
+      try{localStorage.removeItem(ACC_ACTIVE);localStorage.removeItem(KEY);}catch(e){}
+    }
+    return Promise.resolve(true);
+  },
+  async switchTo(id){
+    const l=accList(),t=l.find(x=>x&&x.id===id);if(!t)throw new Error('找不到这个账户');
+    /* 1 保存当前账户的凭证与业务数据 */
+    accSyncTokens();scopeSnapshot();
+    /* 2 把目标账户凭证放进兼容键 kfp_session */
+    const nt={access:t.accessToken||'',refresh:t.refreshToken||''};
+    try{localStorage.setItem(KEY,JSON.stringify(nt));localStorage.setItem(ACC_ACTIVE,id);}catch(e){}
+    /* 3 恢复目标账户独享的数据（去重名单/草稿/设置） */
+    scopeApply(id);
+    /* 4 没有 access 就先用 rt 换一次，换不到也照常放行（页面会提示重新登录） */
+    if(!nt.access&&nt.refresh){
+      try{const d=await authRpc('/account.gateway.v1.AuthService/RefreshToken',{refresh_token:nt.refresh});
+        const a=pick(d,['accessToken','access_token']);
+        if(a){nt.access=a;nt.refresh=pick(d,['refreshToken','refresh_token'])||nt.refresh;
+          localStorage.setItem(KEY,JSON.stringify(nt));
+          const l2=accList(),k=l2.findIndex(x=>x&&x.id===id);
+          if(k>=0){l2[k].accessToken=nt.access;l2[k].refreshToken=nt.refresh;accSaveList(l2);}}
+      }catch(e){}
+    }
+    /* 5 源层有大量模块级状态，重载最干净；重载后读到的已是新账号数据 */
+    setTimeout(()=>{try{location.reload();}catch(e){}},80);
+    return true;
+  },
+  snapshot:()=>{accSyncTokens();scopeSnapshot();return true;}
+};
+window.__kimiAccounts=KAccounts;
+function saveTokens(t) { tokens = t; localStorage.setItem(KEY, JSON.stringify(t)); try{accSyncTokens();}catch(e){} }
+function clearTokens() {
+  tokens = { access:'', refresh:'' }; localStorage.removeItem(KEY);
+  try{const a=accEnsure();if(a){const l=accList(),k=l.findIndex(x=>x&&x.id===a.id);
+    if(k>=0){l[k].accessToken='';l[k].accessExp=0;accSaveList(l);}}}catch(e){}
+}
+/* 续期成功后也同步回账户列表 */
+const _origAuthSync = () => { try{accSyncTokens();}catch(e){} };
+try{accEnsure();}catch(e){}
 function pick(d, keys) {
   if (!d || typeof d !== 'object') return '';
   for (const k of keys) if (typeof d[k] === 'string' && d[k]) return d[k];
@@ -6350,7 +6808,7 @@ async function tryRefresh() {
       const d = await authRpc('/account.gateway.v1.AuthService/RefreshToken', { refresh_token: tokens.refresh });
       const a = pick(d, ['accessToken','access_token']); if (!a) return false;
       tokens.access = a; tokens.refresh = pick(d, ['refreshToken','refresh_token']) || tokens.refresh;
-      localStorage.setItem(KEY, JSON.stringify(tokens)); dlog('REFRESH','续期成功'); return true;
+      localStorage.setItem(KEY, JSON.stringify(tokens)); _origAuthSync(); dlog('REFRESH','续期成功'); return true;
     } catch (e) { dlog('REFRESH','续期失败: ' + e.message); return false; }
     finally { refreshing = null; }
   })();
@@ -10422,7 +10880,8 @@ function renderNotices(list) {
     const fuid = String((us[0] && us[0].userId) || '');
     /* 像 App 消息页：正文之下两个灰胶囊，其余收进 ⋯ */
     const main = (canReply ? '<button class="nbtn" type="button" data-ni="' + idx + '" data-nact="reply">↩ 回复</button>' : '')
-      + (n.momentId ? '<button class="nbtn" type="button" data-ni="' + idx + '" data-nact="voteNotice" title="到这条动态里点一下 ♥">♥ 赞</button>' : '');
+      + (n.momentId ? '<button class="nbtn" type="button" data-ni="' + idx + '" data-nact="voteNotice" title="直接给这条动态点赞">♥ 赞</button>' : '')
+      + (n.momentId ? '<button class="nbtn" type="button" data-ni="' + idx + '" data-nact="favNotice" title="直接收藏这条动态">★ 收藏</button>' : '');
     const extra = (n.momentId ? '<button class="btn mini" type="button" data-ni="' + idx + '" data-nact="openMoment">👀 看这条动态</button>' : '')
       + (fuid ? '<button class="btn mini" type="button" data-ni="' + idx + '" data-nact="moments">📄 看 TA 发的</button>' : '')
       + (fuid ? '<button class="btn mini" type="button" data-ni="' + idx + '" data-nact="profile">👤 看 TA 资料</button>' : '');
@@ -10453,10 +10912,31 @@ $('noticeList').addEventListener('click', async (ev) => {
     if (act === 'reply') await replyFromNotice(n.momentId, n.commentId, fname);
     else if (act === 'moments') goUserMoments(fuid, fname);
     else if (act === 'openMoment') await openNoticeMoment(n.momentId, fname);
-    else if (act === 'voteNotice') {
-      /* 不新发未实测的点赞请求：打开这条动态，卡片上本来就有 ♥ */
-      await openNoticeMoment(n.momentId, fname);
-      if (window.__skinToast) window.__skinToast('已打开这条动态，点卡片上的 ♥ 就能赞');
+    else if (act === 'voteNotice' || act === 'favNotice') {
+      /* 按参考版：消息卡片上的赞 / 收藏直接发写请求，不再只是跳转到动态。
+         一次只发一次；失败把服务端原话摊出来，不假报成功。 */
+      const btn = ev.target.closest('.nbtn');
+      const isFav = act === 'favNotice';
+      const action = isFav ? 'CreateFavorite' : 'VoteMoment';
+      const body = isFav ? { momentId:String(n.momentId) }
+        : { momentId:String(n.momentId), voteAction:'MOMENT_VOTE_ACTION_LIKE' };
+      if(btn){btn.disabled=true;btn.dataset.before=btn.textContent;btn.textContent='…';}
+      try{
+        await callAction(action, body);
+        if(btn){btn.textContent=isFav?'★ 已收藏':'♥ 已赞';btn.classList.add('done');btn.disabled=true;}
+        if(window.__skinToast)window.__skinToast(isFav?'已收藏':'已点赞');
+        dlog(isFav?'收藏':'点赞','消息卡片直接发出：'+action);
+      }catch(e){
+        if(btn){btn.disabled=false;btn.textContent=btn.dataset.before||btn.textContent;}
+        const why=String((e&&e.message)||e||'');
+        if(/already|重复|exists|409/i.test(why)){
+          if(btn){btn.textContent=isFav?'★ 已收藏':'♥ 已赞';btn.classList.add('done');btn.disabled=true;}
+          if(window.__skinToast)window.__skinToast(isFav?'之前已收藏过':'之前已赞过');
+        }else{
+          if(window.__skinToast)window.__skinToast((isFav?'收藏':'点赞')+'没成功：'+why.slice(0,70));
+          setMsg('noticeErr',(isFav?'收藏':'点赞')+'没成功：'+why.slice(0,160),'err');
+        }
+      }
     }
     else if (act === 'profile') {
       if (window.__skinOpenUser) window.__skinOpenUser(fuid, fname);
@@ -13129,6 +13609,7 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
 <div class="apptop" id="appTop">
   <button class="at-back hidden" id="appBack" type="button" title="返回">‹</button>
   <div class="at-tt"><span id="appTitle">发现</span><span class="at-sub" id="appSub"></span></div>
+  <button type="button" id="acctChip" title="切换账户"><span class="n">账户</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
   <button class="at-btn" id="appSearch" type="button" title="搜索功能（Ctrl/⌘ + K）">🔎</button>
   <div class="at-av" id="appAvatar" title="我的主页">?</div>
 </div>
@@ -13138,6 +13619,13 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
 <aside class="hubside" id="hubSide">
   <div class="hs-brand"><div class="hs-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H8l-4 4z"/><path d="M8 10h8M8 13h5"/></svg></div>
     <div><b>Kimi Hub</b><small>消息 · 发现 · 创作</small></div></div>
+  <div class="hs-search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    <input type="text" id="sideSearch" placeholder="搜动态、人名…" autocomplete="off">
+    <button class="hs-sx" type="button" id="sideClear" title="清空">×</button>
+    <button class="hs-sgo" type="button" id="sideGo" title="搜索">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+    </button></div>
   <button class="hs" type="button" data-go="paneNotice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>消息</button>
   <button class="hs on" type="button" data-go="paneFeed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5z"/></svg>发现</button>
   <button class="hs" type="button" data-go="paneSearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>搜索</button>
@@ -13148,9 +13636,16 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
 </aside>
 
 <div class="pane hidden" id="paneSearch">
-  <div class="searchbar"><input type="text" id="hubSearchInput" placeholder="搜动态里的话、标题、人名…" autocomplete="off">
-    <button class="btn primary" type="button" id="searchGo" style="padding:0 16px">搜索</button></div>
-  <div class="hub-empty">输入几个字，就能在社区动态里找。</div>
+  <div class="searchbar">
+    <div class="sb-field">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input type="text" id="hubSearchInput" placeholder="搜动态里的话、标题、人名…" autocomplete="off">
+      <button class="sb-x" type="button" id="searchClear" title="清空">×</button>
+    </div>
+    <button class="btn primary" type="button" id="searchGo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>搜索</button>
+  </div>
+  <div class="hub-empty" id="searchHint">输入几个字，就能在社区动态里找。</div>
   <div id="searchResults"></div>
 </div>
 
@@ -13224,6 +13719,14 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   <input type="file" id="avFile" accept="image/*" style="display:none">
   <div class="av-meta" id="avMeta">还没选图</div>
 
+  <div class="av-prof">
+    <div class="av-prof-t">顺手改名字和简介<small>走 UpdateProfile，跟头像分开提交</small></div>
+    <input type="text" id="avName" placeholder="昵称（留空就不改）">
+    <input type="text" id="avBio" placeholder="简介（留空就不改）">
+    <button class="btn mini" type="button" id="avSaveProfile" style="width:100%">保存名字和简介</button>
+    <div class="av-res" id="avProfRes"></div>
+  </div>
+
   <div class="av-acts">
     <button class="av-go" type="button" id="avGo" disabled>上传</button>
     <button class="av-cancel" type="button" data-close="avMask">取消</button>
@@ -13234,8 +13737,9 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
     <summary>更多设置（平时不用点）</summary>
     <div class="av-f"><label>上传方式</label>
       <select id="avRoute">
-        <option value="rest">老脚本那条：直接传图片</option>
-        <option value="chain">3.1.0 上传链：只传图、拿文件 ID</option>
+        <option value="auto" selected>自动：先直传，不通就换一条（推荐）</option>
+        <option value="rest">只走老脚本那条：直接传图片</option>
+        <option value="chain">只走 3.1.0 上传链：只传图、拿文件 ID</option>
       </select></div>
     <div class="av-f"><label>接口地址</label>
       <input type="text" id="avPath" value="https://www.kimi.com/api/user/avatar" spellcheck="false"></div>
@@ -13293,6 +13797,11 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
     <div class="gt">消息</div>
     <div class="setrow"><div class="sr-t">打开页面时刷新<small>只刷一次，不会自己在后台一直转</small></div>
       <button class="sw on" id="swAuto" type="button"></button></div>
+    <div class="setrow"><div class="sr-t">多久查一次新消息<small>没新消息时一个字都不重画，所以不会闪</small></div>
+      <select id="segPoll" style="width:auto;min-width:112px">
+        <option value="1000">1 秒</option><option value="5000" selected>5 秒</option>
+        <option value="10000">10 秒</option><option value="30000">30 秒</option>
+        <option value="0">关掉</option></select></div>
     <div class="setrow"><div class="sr-t">点开动态的方式<small>默认每次问你一下</small></div>
       <div class="seg" id="segOpen">
         <button type="button" data-v="ask" class="on">每次问</button>
@@ -13304,6 +13813,7 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   <div class="setgrp">
     <div class="gt">账号与数据</div>
     <div class="setrow"><div class="sr-t">当前账号<small id="setWho">—</small></div>
+      <button class="btn mini" type="button" id="setSwitchAcct">切换账户</button>
       <button class="btn mini" type="button" id="setLogout">退出登录</button></div>
     <div class="setrow"><div class="sr-t">备份 / 恢复本机数据<small>只含设置和已发记录，不含密码</small></div>
       <button class="btn mini" type="button" id="setExport">导出</button>
@@ -13315,6 +13825,24 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
 
   <button class="btn" type="button" id="hubSelfBtn" style="width:100%;margin-top:10px">跑一次接口自检</button>
   <div class="sh-sub" style="margin-top:6px">平时不需要点。只有想看接口真实字段、排查问题时才跑；它一次会发二三十个只读请求。所有请求都由你的浏览器直连 Kimi，登录凭证只存在这台设备上。</div>
+</div></div>
+
+<!-- 账户管理（完整多账户：切换 / 改名 / 添加 / 删除） -->
+<div class="sheetmask hidden" id="acctMask"><div class="sheet">
+  <div class="sh-bar"></div>
+  <div class="sh-head"><b>切换账户</b><button type="button" data-close="acctMask">关闭</button></div>
+  <div class="sh-sub">每个账户的登录凭证、已发评论记录、草稿和设置各归各的，切过去不会串。</div>
+  <div id="acctList" style="margin:12px 0"></div>
+  <div class="divider"></div>
+  <div class="fl" style="font-weight:800;color:var(--app-blue);margin-bottom:8px">添加账户</div>
+  <input type="text" id="acctNewName" placeholder="给这个账户起个名（可不填）">
+  <textarea id="acctNewRt" rows="2" placeholder="粘贴 refresh_token（从 Kimi 登录页取）"></textarea>
+  <div class="row" style="gap:6px">
+    <button class="btn mini" type="button" id="acctFromNow">用当前凭证填一份</button>
+    <button class="btn mini" type="button" id="acctCopyScript">复制提取脚本</button>
+  </div>
+  <button class="acct-add" type="button" id="acctSave" style="margin-top:9px">保存并切换过去</button>
+  <div class="sh-sub" style="margin-top:8px">也可以用「我的 → 退出登录」后重新扫码，扫码拿到的凭证会自动成为新账户。</div>
 </div></div>
 
 <!-- 命令面板 -->
@@ -13363,7 +13891,7 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   /* 自动化回归：整张皮肤表关掉，页面回到换皮前的样子，验证业务没被影响 */
   try{ if(localStorage.getItem('kfp_skintest')==='1'){
     const st=document.getElementById('skinStyle');if(st)st.disabled=true;
-    ['appTop','appNav','appBubble','setMask','cmdMask','userMask','linkMask','lightbox']
+    ['appTop','appNav','appBubble','setMask','cmdMask','userMask','linkMask','lightbox','acctMask']
       .forEach(id=>{const e=document.getElementById(id);if(e)e.style.setProperty('display','none','important');});
     ['paneMe','followStripHost','importFile'].forEach(id=>{const e=document.getElementById(id);if(e)e.remove();});
     return;
@@ -14449,7 +14977,7 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   });
   if($('lightbox'))$('lightbox').addEventListener('click',ev=>{if(ev.target===$('lightbox'))closeSheetLb();});
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'){['setMask','cmdMask','linkMask','userMask'].forEach(closeSheet);closeSheetLb();}
+    if(e.key==='Escape'){['setMask','cmdMask','linkMask','userMask','acctMask'].forEach(closeSheet);closeSheetLb();}
   });
 
   /* ---------- 12. 不再定时重绘（HUB_FIX_MARK）
@@ -15001,6 +15529,128 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
     const ta=$('postText');if(ta)attachCounter(ta);
     document.querySelectorAll('textarea[data-role="commentInput"]').forEach(attachCounter);
   }
+  /* ---------- 完整多账户 ---------- */
+  /* 这段在独立的脚本块里，openSheet/toast 定义在另一个块中，走它们导出的全局别名 */
+  const _openSheet=window.__skinOpenSheet||function(id){const m=$(id);if(m)m.classList.remove('hidden');};
+  const _closeSheet=window.__skinCloseSheet||function(id){const m=$(id);if(m)m.classList.add('hidden');};
+  const _toast=window.__skinToast||function(){};
+  const KA=()=>window.__kimiAccounts;
+  function toastSafe(s){try{_toast(s);}catch(e){}}
+  function acctName(){try{return KA()?KA().name():'账户 1';}catch(e){return '账户 1';}}
+  function syncAcctChip(){
+    const c=$('acctChip');if(!c)return;
+    const n=c.querySelector('.n');if(n)n.textContent=acctName();
+    const w=$('setWho');if(w)w.textContent=acctName()+' · 数据按账号分开存';
+  }
+  function acctListHtml(){
+    const box=$('acctList');if(!box)return;
+    let l=[];try{l=KA()?KA().list():[];}catch(e){}
+    const cur=(()=>{try{return KA()?KA().id():'';}catch(e){return '';}})();
+    if(!l.length){box.innerHTML='<div class="hub-empty">还没有账户，先在下面加一个。</div>';return;}
+    box.innerHTML=l.map((a,k)=>'<div class="acct-item'+(a.id===cur?' cur':'')+'" data-aid="'+esc(a.id)+'">'
+      +'<div class="ai">'+esc(String(a.name||'账').charAt(0))+'</div>'
+      +'<div class="an2">'+esc(a.name||('账户 '+(k+1)))
+      +'<small>'+(a.id===cur?'正在用 · ':'')+(a.refreshToken?'凭证已存':'还没填凭证')+'</small></div>'
+      +(a.id===cur?'':'<button type="button" data-aact="use">切换</button>')
+      +'<button type="button" data-aact="rename">改名</button>'
+      +'<button type="button" class="del" data-aact="del">删除</button></div>').join('');
+    box.querySelectorAll('[data-aact]').forEach(btn=>btn.addEventListener('click',async()=>{
+      const id=btn.closest('.acct-item').getAttribute('data-aid');
+      const act=btn.getAttribute('data-aact');
+      try{
+        if(act==='use'){toastSafe('正在切换…');await KA().switchTo(id);}
+        else if(act==='rename'){
+          const old=(KA().list().find(x=>x.id===id)||{}).name||'';
+          const nn=prompt('给这个账户起个名',old);
+          if(nn!=null&&KA().rename(id,nn)){acctListHtml();syncAcctChip();toastSafe('名字改好了');}
+        }else if(act==='del'){
+          if(!confirm('删掉这个账户？它的本机记录也会一起清掉，登录凭证不会上传。'))return;
+          await KA().remove(id);acctListHtml();syncAcctChip();toastSafe('已删除');
+        }
+      }catch(e){toastSafe('没弄成：'+String((e&&e.message)||e).slice(0,60));}
+    }));
+  }
+  function openAcct(){acctListHtml();syncAcctChip();_openSheet('acctMask');}
+  if($('acctChip'))$('acctChip').addEventListener('click',openAcct);
+  if($('setSwitchAcct'))$('setSwitchAcct').addEventListener('click',()=>{_closeSheet('setMask');openAcct();});
+  if($('acctSave'))$('acctSave').addEventListener('click',async()=>{
+    const rt=(($('acctNewRt')||{}).value||'').trim(),nm=(($('acctNewName')||{}).value||'').trim();
+    if(!rt){toastSafe('先粘贴 refresh_token');return;}
+    toastSafe('正在添加并切换…');
+    try{await KA().add(rt,nm);}catch(e){toastSafe('没加上：'+String((e&&e.message)||e).slice(0,70));}
+  });
+  if($('acctFromNow'))$('acctFromNow').addEventListener('click',()=>{
+    try{const s=JSON.parse(localStorage.getItem('kfp_session')||'{}')||{};
+      const rt=s.refresh||'';if(!rt){toastSafe('当前没有 refresh_token，先用扫码或粘贴凭证登录');return;}
+      const t=$('acctNewRt');if(t){t.value=rt;t.focus();}toastSafe('已填好，改个名再保存');
+    }catch(e){toastSafe('没读到本机凭证');}
+  });
+  if($('acctCopyScript'))$('acctCopyScript').addEventListener('click',()=>{
+    const src='(function(){var r=localStorage.getItem("refresh_token")||localStorage.getItem("kfp_session");'
+      +'if(r){try{r=JSON.parse(r).refresh||r}catch(e){};}'
+      +'if(!r){alert("没找到 refresh_token");return;}'
+      +'var t=document.createElement("textarea");t.value=r;document.body.appendChild(t);t.select();'
+      +'document.execCommand("copy");t.remove();alert("已复制 refresh_token，回去粘贴即可");})();';
+    try{copyTextRobust(src,'提取脚本').then(x=>toastSafe(x.ok?'脚本已复制':'已弹出，长按复制'));}
+    catch(e){toastSafe('复制失败，手动在登录页控制台取 refresh_token');}
+  });
+  setTimeout(syncAcctChip,80);
+
+  /* ---------- 查新：只比对编号，没新消息绝不重绘 ---------- */
+  const POLL_KEY='kfp_poll_ms';
+  let PEEK_BASE=null,PEEK_TIMER=null,PEEK_BUSY=false;
+  function pollMs(){try{const v=localStorage.getItem(POLL_KEY);return v==null?5000:Number(v)||0;}catch(e){return 5000;}}
+  function setPollMs(v){
+    try{localStorage.setItem(POLL_KEY,String(v));}catch(e){}
+    clearInterval(PEEK_TIMER);PEEK_TIMER=null;PEEK_BASE=null;startPeek();
+    toastSafe(v?('每 '+(v/1000)+' 秒查一次新消息'):'已关掉自动查新');
+  }
+  /* 关键：绝不走源层 callAction —— 它会 dlog，dlog 会重绘 #debugList 并把
+     收起的高级面板自动露出来，那正是之前「每过一段时间闪一下」的根源。
+     这里用一条独立的原生只读请求，成功失败都不写任何 DOM。 */
+  function peekToken(){
+    try{return (JSON.parse(localStorage.getItem('kfp_session')||'{}')||{}).access||'';}catch(e){return '';}
+  }
+  async function peekFetch(){
+    const t=peekToken();if(!t)return null;
+    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),6500);
+    try{
+      const r=await fetch('https://www.kimi.com/apiv2/moment.v1.NotificationService/ListNotification',{
+        method:'POST',cache:'no-store',signal:ctl.signal,
+        headers:{'Content-Type':'application/json','Accept':'application/json',
+          'Authorization':'Bearer '+t,'X-Language':'zh-CN',
+          'x-msh-platform':'android','x-msh-version':'3.1.0'},
+        body:JSON.stringify({limit:20})});
+      if(!r.ok)return null;
+      return await r.json();
+    }catch(e){return null;}finally{clearTimeout(tm);}
+  }
+  async function peekNotices(){
+    if(PEEK_BUSY)return;PEEK_BUSY=true;
+    try{
+      const j=await peekFetch();if(!j)return;   /* 失败就静默，不打扰、不写 DOM */
+      const arr=Array.isArray(j.notifications)?j.notifications:[];
+      const ids=arr.map(x=>String((x&&x.id)||'')).filter(Boolean);
+      if(PEEK_BASE===null){PEEK_BASE=ids;return;}          /* 第一次只建基线，不弹 */
+      const fresh=ids.filter(x=>PEEK_BASE.indexOf(x)<0);
+      if(!fresh.length){PEEK_BASE=ids;return;}             /* 没新的：什么都不做，不重绘 */
+      PEEK_BASE=ids;
+      const bub=$('appBubble'),dot=$('navDot');
+      if(bub){bub.textContent='有 '+fresh.length+' 条新消息 ›';bub.classList.remove('hidden');}
+      if(dot)dot.classList.remove('hidden');
+      /* 只改这两个小气泡，通知列表、动态列表、输入框一律不动 */
+    }catch(e){/* 静默：查新失败不打扰 */}finally{PEEK_BUSY=false;}
+  }
+  function startPeek(){
+    clearInterval(PEEK_TIMER);PEEK_TIMER=null;
+    const ms=pollMs();if(!ms)return;
+    peekNotices();PEEK_TIMER=setInterval(peekNotices,ms);
+  }
+  if($('segPoll')){
+    $('segPoll').value=String(pollMs());
+    $('segPoll').addEventListener('change',e=>setPollMs(Number(e.target.value)||0));
+  }
+  setTimeout(startPeek,1400);
   /* ---------- 事件（捕获阶段，统一收口） ---------- */
   document.addEventListener('click',ev=>{
     const t=ev.target;if(!t||!t.closest)return;
@@ -15046,6 +15696,44 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
         toast('已插入「'+name+'」');}
       return;
     }
+    /* 网页小卡片：预览 ↔ 源码（两个 tab，互不影响外面滚动） */
+    const ptab=t.closest('[data-webtab]');
+    if(ptab){ev.preventDefault();ev.stopPropagation();
+      const card=ptab.closest('.ps-autoweb');
+      if(card){
+        const which=ptab.getAttribute('data-webtab');
+        const pv=card.querySelector('[data-pspane="preview"]'),cd=card.querySelector('[data-pspane="code"]');
+        if(pv)pv.hidden=(which!=='preview');
+        if(cd)cd.hidden=(which!=='code');
+        card.querySelectorAll('[data-webtab]').forEach(b=>
+          b.classList.toggle('on',b.getAttribute('data-webtab')===which));
+      }
+      return;}
+    const pcpy=t.closest('[data-webcopy]');
+    if(pcpy){ev.preventDefault();ev.stopPropagation();
+      const card=pcpy.closest('.ps-autoweb'),pre=card&&card.querySelector('.ps-src');
+      const txt=pre?pre.textContent:'';
+      const done=()=>toast('网页源码已复制');
+      try{
+        if(navigator.clipboard&&navigator.clipboard.writeText)
+          navigator.clipboard.writeText(txt).then(done).catch(()=>{
+            if(window.showManualCopy)window.showManualCopy(txt,'网页源码');else toast('长按代码框可全选复制');});
+        else if(window.showManualCopy)window.showManualCopy(txt,'网页源码');
+        else toast('长按代码框可全选复制');
+      }catch(e){toast('长按代码框可全选复制');}
+      return;}
+    const pv=t.closest('[data-psview]');
+    if(pv){ev.preventDefault();ev.stopPropagation();
+      const wrap=pv.closest('.ps-autoweb'),fr=wrap&&wrap.querySelector('iframe');
+      if(fr){try{const u=URL.createObjectURL(new Blob([fr.getAttribute('srcdoc')||''],{type:'text/html'}));
+        window.open(u,'_blank','noopener');setTimeout(()=>URL.revokeObjectURL(u),30000);}catch(e){}}
+      return;}
+    /* 兼容没有 data-webtab 的旧卡片 */
+    const psrc=t.closest('[data-pssrc]:not([data-webtab])');
+    if(psrc){ev.preventDefault();ev.stopPropagation();
+      const wrap=psrc.closest('.ps-autoweb'),pre=wrap&&wrap.querySelector('.ps-src');
+      if(pre){pre.hidden=!pre.hidden;psrc.textContent=pre.hidden?'看源码':'收起源码';}
+      return;}
     const po=t.closest('[data-psopen]');
     if(po){ev.preventDefault();ev.stopPropagation();openPaintWeb(po.getAttribute('data-psopen'));return;}
     const pc=t.closest('[data-psclose]');
@@ -15074,7 +15762,67 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   });
   if($('searchGo'))$('searchGo').addEventListener('click',()=>doSearch($('hubSearchInput')?$('hubSearchInput').value:''));
   if($('hubSearchInput'))$('hubSearchInput').addEventListener('input',ev=>{
-    clearTimeout(ev.target._t);ev.target._t=setTimeout(()=>{if(ev.target.value.trim())doSearch(ev.target.value);},550);});
+    clearTimeout(ev.target._t);ev.target._t=setTimeout(()=>{if(ev.target.value.trim())doSearch(ev.target.value);},550);
+    syncSearchUi(ev.target.value);});
+
+  /* ── 把搜索页搬回主内容区 ──
+     HUB_DOM 把 #paneSearch 追加在 <body> 末尾，而 #mainCard 有 min-height:100vh，
+     于是它被挤到整屏之下（搜索框孤零零贴在底部、上面一大片空白）。
+     其余 10 个页面都在 #mainCard > .content 里，搬进去才会出现在顶栏正下方，
+     源层 switchPane 也能正常切换它，不用再走 fallback。 */
+  (function(){
+    const ps=$('paneSearch');
+    const ct=document.querySelector('#mainCard .content')||document.querySelector('.content');
+    if(ps&&ct&&ps.parentElement!==ct)ct.appendChild(ps);
+  })();
+
+  /* ── 重做后的联动：左侧栏 ↔ 搜索页，两个框永远同一个词 ── */
+  const MAIN_I=$('hubSearchInput'),SIDE_I=$('sideSearch');
+  function syncSearchUi(v){
+    v=String(v||'');
+    if(SIDE_I&&SIDE_I.value!==v)SIDE_I.value=v;
+    if(MAIN_I&&MAIN_I.value!==v)MAIN_I.value=v;
+    const cx=$('searchClear'),sx=$('sideClear');
+    if(cx)cx.classList.toggle('show',!!v);
+    if(sx)sx.classList.toggle('show',!!v);
+    const hint=$('searchHint');if(hint)hint.style.display=v?'none':'';
+  }
+  function goSearchPane(){
+    const nav=document.querySelector('#hubSide .hs[data-go="paneSearch"]')
+      ||document.querySelector('#appNav .an[data-go="paneSearch"]');
+    if(nav)nav.click();
+    else {try{go('paneSearch',true);}catch(e){}}
+  }
+  /* 侧栏输入 → 跳搜索页 + 复用主框已有的 input 防抖逻辑（doSearch 在闭包里，
+     派发事件最干净，不用暴露内部函数） */
+  if(SIDE_I)SIDE_I.addEventListener('input',ev=>{
+    const v=ev.target.value;syncSearchUi(v);goSearchPane();
+    if(MAIN_I)MAIN_I.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  if(SIDE_I)SIDE_I.addEventListener('keydown',ev=>{
+    if(ev.key!=='Enter')return;ev.preventDefault();
+    goSearchPane();syncSearchUi(ev.target.value);
+    if(MAIN_I){
+      clearTimeout(MAIN_I._t);            /* 侧栏 input 已排队的那次别再发 */
+      MAIN_I.value=ev.target.value;
+      MAIN_I.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+      MAIN_I.focus();
+    }
+  });
+  if($('sideGo'))$('sideGo').addEventListener('click',()=>{
+    const v=SIDE_I?SIDE_I.value:'';goSearchPane();syncSearchUi(v);
+    if(MAIN_I){clearTimeout(MAIN_I._t);MAIN_I.value=v;
+      MAIN_I.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));}
+  });
+  function clearSearch(){
+    syncSearchUi('');
+    const box=$('searchResults');if(box)box.innerHTML='';
+    if(SIDE_I)SIDE_I.focus();else if(MAIN_I)MAIN_I.focus();
+  }
+  if($('searchClear'))$('searchClear').addEventListener('click',clearSearch);
+  if($('sideClear'))$('sideClear').addEventListener('click',clearSearch);
+  /* 主框回车后也同步一下侧栏与 × 状态 */
+  if(MAIN_I)MAIN_I.addEventListener('change',()=>syncSearchUi(MAIN_I.value));
 
   /* 重绘后重新增强 */
   /* HUBFIX_MARK：详情页开着时切「看某个人 / 换一批 / 重新看」，重绘后
@@ -15359,6 +16107,59 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
     return h;
   }
 
+  /* PROFILE_REF_MARK：参考版的 account 域资料接口 */
+  const UP_PATH='/kimi.gateway.account.v1.UserService/UpdateProfile';
+  const CU_PATH='/kimi.gateway.account.v1.UserService/GetCurrentUser';
+  function apiRaw(){return window.__kimiApi;}
+  async function rpc(path,body){
+    const a=apiRaw();if(!a||!a.apiCall)throw new Error('页面接口还没准备好，先登录一次');
+    const r=await a.apiCall(path,body||{});
+    const j=r&&r.json!==undefined?r.json:r;
+    if(r&&r.status&&r.status>=400)throw new Error('HTTP '+r.status);
+    return j||{};
+  }
+  function profRes(kind,html){
+    const e=$('avProfRes');if(!e)return;
+    e.className='av-res show '+kind;e.innerHTML=html;
+  }
+  /* 读回 account 域真值，确认服务端到底收没收 */
+  async function readAccount(){
+    try{const j=await rpc(CU_PATH,{});
+      const u=(j&&(j.user||j.userBase||j.account))||j||{};
+      return {name:String(u.nickname||u.name||''),bio:String(u.bio||''),
+        avatar:String(u.avatar||u.avatarUrl||(u.avatarImage&&u.avatarImage.url)||'')};
+    }catch(e){push('⑤ 校对没读到',{错误:String(e.message||e)});return null;}
+  }
+  async function saveProfile(avatarUrl){
+    const name=(($('avName')||{}).value||'').trim(),bio=(($('avBio')||{}).value||'').trim();
+    if(!name&&!bio&&!avatarUrl){profRes('bad','名字、简介、头像都没填，没什么可保存的');return null;}
+    const btn=$('avSaveProfile');if(btn){btn.disabled=true;btn.textContent='正在保存…';}
+    profRes('wait','正在保存资料…');
+    let avatarAccepted=false,ok=true,err='';
+    try{
+      const body={};
+      if(name)body.nickname=name;
+      if(bio)body.bio=bio;
+      /* 先带 avatar 试一次；服务端不认这个字段就自动回退成两字段 */
+      if(avatarUrl){
+        try{await rpc(UP_PATH,Object.assign({},body,{avatar:avatarUrl}));avatarAccepted=true;
+          push('④ 资料提交',{路径:UP_PATH,带:'nickname / bio / avatar'});}
+        catch(e){push('④ avatar 字段不认',{错误:String(e.message||e)});
+          await rpc(UP_PATH,body);push('④ 资料提交',{路径:UP_PATH,带:'nickname / bio'});}
+      }else{
+        await rpc(UP_PATH,body);push('④ 资料提交',{路径:UP_PATH,带:Object.keys(body).join(' / ')||'（空）'});
+      }
+    }catch(e){ok=false;err=String(e.message||e);push('④ 资料失败',{错误:err});}
+    const now=ok?await readAccount():null;
+    if(btn){btn.disabled=false;btn.textContent='保存名字和简介';}
+    if(!ok){profRes('bad','<b>没保存成：'+esc(err.slice(0,140))+'</b><br>展开「更多设置」看服务器原文，或复制诊断发我。');return {ok:false};}
+    const changed=!!(now&&now.avatar&&avatarUrl&&now.avatar!==avatarUrl);
+    profRes('ok','<b>资料提交成功</b>。'+(now
+      ?(now.avatar?'服务端读回头像地址了，以 App 里看到的为准。':'服务端暂时没读回头像地址，去 App 核对一下。')
+      :'没读到校对结果，去 App 核对一下。')
+      +(avatarAccepted?'（这次带了图片地址一起提交）':'（服务端不收图片地址，只改了名字/简介）'));
+    return {ok:true,account:now,changed:changed};
+  }
   async function routeRest(t,v251){
     const path=($('avPath')&&$('avPath').value.trim())||'https://www.kimi.com/api/user/avatar';
     const fd=new FormData();fd.append('file',F,F.name);
@@ -15417,17 +16218,39 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
     if(!F){setRes('bad','先选一张图');return;}
     const t=tok();
     if(!t){setRes('bad','没找到登录凭证，先扫码登录一次');return;}
-    const route=($('avRoute')&&$('avRoute').value)||'rest';
+    const route=($('avRoute')&&$('avRoute').value)||'auto';
     const v251=(!$('avVer')||$('avVer').value!=='310');
     go.disabled=true;go.textContent='正在传…';
     setRes('wait','正在传，稍等一下…');DIAG=[];renderRaw();
     try{
-      const out=route==='chain'?await routeChain():await routeRest(t,v251);
+      /* 自动模式：老地址不通就自动改走预签名链，不用手动切 */
+      let out=null,fallback='';
+      if(route==='auto'){
+        try{out=await routeRest(t,v251);}
+        catch(e){
+          fallback=String(e.message||e);
+          push('② 自动换一条',{原因:fallback.slice(0,160)});
+          setRes('wait','直传那条不通，正在自动换上传链…');renderRaw();
+          try{out=await routeChain();}
+          catch(e2){throw new Error('两条都没通。直传：'+fallback.slice(0,90)+'；上传链：'+String(e2.message||e2).slice(0,90));}
+        }
+      }else out=route==='chain'?await routeChain():await routeRest(t,v251);
+      /* 拿到图片地址后，按参考版顺手把资料一起提交并读回校对 */
+      let avatarUrl=out&&out.finalUrl&&/^https?:\/\//i.test(out.finalUrl)?out.finalUrl:'';
+      let prof=null;
+      if(avatarUrl||(($('avName')||{}).value||'').trim()||(($('avBio')||{}).value||'').trim()){
+        prof=await saveProfile(avatarUrl);
+      }
       if(out.chain){
         setRes('ok','<b>图片传上去了</b>，文件 ID：'+esc(out.finalId||'（没拿到）')
-          +'<br>但「把它设成头像」那一步的真实接口还没确认，页面不假装成功。点「复制诊断」把这段发我，我按真实字段写死。');
+          +(fallback?'<br>直传那条不通，已自动换成上传链。':'')
+          +(prof&&prof.ok?'<br>资料也提交了一次，服务端有没有把这张图设成头像，以 App 里看到的为准；页面不假装成功。'
+            :'<br>「把它设成头像」这一步服务端没确认，页面不假装成功。')
+          +'<br>点「复制诊断」把这段发我，我按真实字段写死。');
       }else{
-        setRes('ok','<b>服务器收下了</b>。去 App 里看一眼头像有没有变、动图还在不在动；网页这边不改你的资料。');
+        setRes('ok','<b>服务器收下了</b>'+(fallback?'（直传不通后自动换的路）':'')
+          +(prof&&prof.ok?'，资料也提交并读回校对了一次。':'。')
+          +'去 App 里看一眼头像有没有变、动图还在不在动；网页这边只做本地预览，不冒充服务端结果。');
         /* 本地即时预览：只是看起来变了，刷新就恢复，不冒充服务端结果。
            头像是文字占位（没 img）时也要补一个 img 进去，否则换了像没反应。 */
         const u=URL0;
@@ -15446,6 +16269,22 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
       renderRaw();go.disabled=false;go.textContent='上传';
     }
   });
+
+  if($('avSaveProfile'))$('avSaveProfile').addEventListener('click',async()=>{
+    DIAG=[];renderRaw();
+    try{await saveProfile('');}catch(e){profRes('bad','没保存成：'+esc(String(e.message||e).slice(0,140)));}
+    renderRaw();
+  });
+  /* 打开面板时先把现在的名字/简介填进去，避免一保存把旧值清空 */
+  function fillProfile(){
+    try{const u=(window.__kimiApi&&window.__kimiApi.getUser&&window.__kimiApi.getUser())||{};
+      const n=$('avName'),b=$('avBio');
+      if(n&&!n.value)n.value=u.name||'';
+      if(b&&!b.value)b.value=u.bio||'';
+    }catch(e){}
+  }
+  const _openAv=window.__hubAvatar&&window.__hubAvatar.open;
+  window.__hubAvatar.open=function(){fillProfile();if(_openAv)_openAv();};
 
   if($('avCopy'))$('avCopy').addEventListener('click',async()=>{
     const txt='Kimi 社区中心 · 换头像诊断\n'
