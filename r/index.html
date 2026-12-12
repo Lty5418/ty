@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>正在进入远程控制…</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#0b0e14;color:#e9edf4;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh;min-height:100dvh;display:grid;place-items:center;text-align:center}
+.box{padding:30px}
+.logo{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#5b8cff,#8b5bff);display:grid;place-items:center;margin:0 auto 20px;box-shadow:0 8px 24px rgba(91,140,255,.28)}
+.logo svg{width:28px;height:28px}
+h1{font-size:17px;font-weight:600;margin-bottom:8px}
+p{color:#8590a3;font-size:13px;line-height:1.7;margin-bottom:22px}
+.spin{width:22px;height:22px;border:2px solid rgba(91,140,255,.25);border-top-color:#5b8cff;border-radius:50%;animation:sp .8s linear infinite;margin:0 auto 20px}
+@keyframes sp{to{transform:rotate(360deg)}}
+a{display:inline-block;background:#5b8cff;color:#fff;border-radius:10px;padding:11px 20px;font-size:14px;font-weight:600;text-decoration:none}
+a:hover{background:#4a7bf0}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+  <div class="spin"></div>
+  <h1>正在进入远程控制</h1>
+  <p>马上就好，如果没有自动跳转<br>请点下面的按钮</p>
+  <a href="https://ltydn.app.workbuddy.host/?sharecode=DTONCPMPU3">手动进入远程控制</a>
+</div>
+<script>
+  location.replace('https://ltydn.app.workbuddy.host/?sharecode=DTONCPMPU3');
+</script>
+</body>
+</html>
