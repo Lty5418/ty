@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>WorkBuddy 远程控制</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<style>
+:root{
+  --bg:#0b0e14; --surface:#151a23; --surface-2:#1c2330; --line:#283041;
+  --txt:#e9edf4; --sub:#8590a3; --brand:#5b8cff; --brand-h:#4a7bf0;
+  --ok:#3ddc97; --bad:#ff6b6b; --warn:#ffc857;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  background:radial-gradient(1100px 520px at 50% -180px,#1a2334 0%,var(--bg) 62%);
+  color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+  min-height:100vh;min-height:100dvh;
+}
+.app{max-width:1240px;margin:0 auto;padding:22px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#5b8cff,#8b5bff);display:grid;place-items:center;box-shadow:0 8px 24px rgba(91,140,255,.28)}
+.logo svg{width:22px;height:22px}
+
+/* login */
+#login{max-width:390px;margin:11vh auto;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:34px 30px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#login .logo{margin:0 auto 20px;width:56px;height:56px;border-radius:16px}
+#login h1{font-size:20px;font-weight:650;letter-spacing:.2px}
+#login p{color:var(--sub);font-size:13px;margin:7px 0 26px}
+.field{position:relative;margin-bottom:16px}
+.field input{width:100%;padding:13px 14px 13px 42px;background:var(--bg);border:1px solid var(--line);border-radius:11px;color:var(--txt);font-size:15px;outline:none;transition:.2s}
+.field input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(91,140,255,.13)}
+.field svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--sub)}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:14px;font-weight:600;cursor:pointer;transition:.18s}
+.btn:hover{background:var(--brand-h);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn.block{width:100%;padding:14px}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin-top:12px}
+
+/* header */
+.top{display:flex;align-items:center;gap:13px;margin-bottom:20px}
+.brand{font-size:16px;font-weight:650;letter-spacing:.2px}
+.brand small{display:block;font-size:11px;color:var(--sub);font-weight:400;margin-top:3px}
+.status{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;padding:8px 14px;border-radius:22px;background:var(--surface);border:1px solid var(--line);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.dot.on{background:var(--ok);animation:pulse 2s infinite}
+.dot.off{background:var(--bad)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(61,220,151,.5)}70%{box-shadow:0 0 0 9px rgba(61,220,151,0)}100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}}
+
+/* cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.22)}
+
+/* screen */
+.stage{position:relative;background:#05070a;border-radius:11px;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/9;display:grid;place-items:center}
+.stage img{width:100%;height:100%;object-fit:contain;display:none;cursor:crosshair;touch-action:manipulation}
+.offline{display:none;text-align:center;color:var(--sub);padding:24px}
+.offline .ic{font-size:34px;margin-bottom:10px;opacity:.45}
+.offline b{display:block;color:var(--txt);font-size:15px;margin-bottom:7px}
+.offline span{font-size:13px;line-height:1.7}
+.badge{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.62);backdrop-filter:blur(8px);font-size:11px;color:#cbd3e0;padding:5px 10px;border-radius:6px;pointer-events:none}
+.fsbtn{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.62);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);color:#e9edf4;border-radius:7px;padding:6px 9px;font-size:12px;cursor:pointer;z-index:3;line-height:1}
+.fsbtn:hover{background:rgba(91,140,255,.32)}
+.kbdbtn{position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,.62);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);color:#e9edf4;border-radius:7px;padding:7px 10px;font-size:12px;cursor:pointer;z-index:3;line-height:1}
+.kbdbtn:hover{background:rgba(91,140,255,.32)}
+.kbdbar{position:absolute;left:8px;right:8px;bottom:8px;display:none;gap:8px;z-index:6;background:rgba(12,16,26,.92);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:8px;align-items:center}
+.kbdbar input{flex:1;min-width:0;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:7px;color:var(--txt);font-size:14px;outline:none}
+.kbdbar input:focus{border-color:var(--brand)}
+.kbdbar button{padding:9px 12px;font-size:12px;white-space:nowrap}
+.tip{color:var(--sub);font-size:12px;line-height:1.65;margin-top:4px}
+.ctlbar{display:flex;align-items:center;gap:10px;margin-top:10px}
+.mode{font-size:11px;color:var(--sub)}
+.modebtn{margin-left:auto;background:var(--surface-2);border:1px solid var(--line);color:var(--txt);border-radius:7px;padding:5px 10px;font-size:11px;cursor:pointer}
+.modebtn:hover{border-color:var(--brand)}
+/* fullscreen stage */
+.stage:fullscreen,.stage:-webkit-full-screen{background:#000;border-radius:0;width:100vw;height:100vh;aspect-ratio:auto;border:0}
+.stage:fullscreen img,.stage:-webkit-full-screen img,.stage:fullscreen video,.stage:-webkit-full-screen video{max-width:none;max-height:none}
+
+/* controls */
+.inputrow{display:flex;gap:10px;margin-bottom:14px}
+.inputrow input{flex:1;min-width:0;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--txt);font-size:14px;outline:none}
+.inputrow input:focus{border-color:var(--brand)}
+.keys{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.key{background:var(--surface-2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:12px 8px;font-size:13px;cursor:pointer;transition:.15s;user-select:none}
+.key:hover{background:#263046;border-color:#3a4761}
+.key:active{transform:scale(.97)}
+.key.primary{background:rgba(91,140,255,.14);border-color:rgba(91,140,255,.38);color:#bcd2ff}
+.msg{color:var(--warn);font-size:13px;min-height:18px;margin-top:10px}
+.ctl-title{font-size:12px;color:var(--sub);letter-spacing:.5px;margin-bottom:12px;text-transform:uppercase}
+
+/* desktop split */
+@media(min-width:920px){
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:16px;align-items:start}
+  .layout .stage{max-height:none}
+}
+/* mobile */
+@media(max-width:619px){
+  .app{padding:12px}
+  .top{margin-bottom:13px;gap:10px}
+  .logo{width:35px;height:35px;border-radius:10px}
+  .logo svg{width:19px;height:19px}
+  .brand{font-size:14px}
+  .brand small{font-size:10px}
+  .status{padding:7px 11px;font-size:11px}
+  .card{padding:11px;border-radius:13px}
+  .stage{border-radius:8px}
+  .keys{grid-template-columns:repeat(3,1fr);gap:7px}
+  .key{padding:13px 5px;font-size:12px;border-radius:9px}
+  .tip{font-size:11px}
+  #login{margin:8vh 16px;padding:28px 22px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div id="login">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+    <h1>WorkBuddy 远程控制</h1>
+    <p>安全连接你的家庭电脑</p>
+    <div class="field">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      <input type="password" id="pw" placeholder="输入访问密码" autocomplete="current-password">
+    </div>
+    <button class="btn block" id="loginBtn">进入控制台</button>
+    <div class="err" id="loginMsg"></div>
+  </div>
+
+  <div id="main" style="display:none">
+    <div class="top">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+      <div class="brand">WorkBuddy 远程控制<small>家庭电脑 · 实时画面</small></div>
+      <div class="status"><span class="dot" id="dot"></span><span id="statusTxt">连接中</span></div>
+    </div>
+
+    <div class="layout">
+      <div class="card">
+        <div class="stage" id="stage">
+          <img id="screen" alt="远程画面">
+          <video id="rtcvideo" autoplay playsinline muted style="display:none;width:100%;height:100%;object-fit:contain;cursor:crosshair;touch-action:manipulation"></video>
+          <button class="fsbtn" id="fsbtn" title="全屏显示">⛶ 全屏</button>
+          <button class="kbdbtn" id="kbdbtn" title="弹出键盘输入文字">⌨ 输入</button>
+          <div class="kbdbar" id="kbdbar">
+            <input type="text" id="kbdinput" placeholder="打字后点发送…" autocomplete="off" autocapitalize="off">
+            <button class="btn" id="kbdsend">发送</button>
+            <button class="btn" id="kbdclose">✕</button>
+          </div>
+          <div class="badge" id="sizeBadge" style="display:none"></div>
+          <div class="offline" id="offline">
+            <div class="ic">◎</div>
+            <b>家庭电脑离线</b>
+            <span>请确认电脑已开机、代理正在运行<br>上线后画面会自动恢复</span>
+          </div>
+        </div>
+        <div class="ctlbar"><span class="mode" id="mode">画面加载中…</span><button class="modebtn" id="modebtn" style="display:none">切换流畅模式</button></div>
+        <div class="tip">轻点画面即可点击 · 手机可长按画面发出右键 · 双指缩放可查看细节</div>
+      </div>
+
+      <div class="card">
+        <div class="ctl-title">操作面板</div>
+        <div class="inputrow">
+          <input type="text" id="txt" placeholder="输入文字，点发送" autocomplete="off">
+          <button class="btn" id="send">发送</button>
+        </div>
+        <div class="keys">
+          <button class="key primary" data-key="enter">回车</button>
+          <button class="key" data-key="esc">Esc</button>
+          <button class="key" data-key="tab">Tab</button>
+          <button class="key" data-key="backspace">退格</button>
+          <button class="key" data-key="ctrl+c">复制</button>
+          <button class="key" data-key="ctrl+v">粘贴</button>
+          <button class="key" data-key="alt+tab">切换窗口</button>
+          <button class="key" data-key="win">Win</button>
+          <button class="key primary" id="rclick">右键单击</button>
+          <button class="key" id="wake">唤醒屏幕</button>
+        </div>
+        <div class="msg" id="msg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+let lastClick={x:0,y:0}, lastImgTs=0, loop=null;
+let physW=1920, physH=1080;   // native screen size reported by agent, for click mapping
+let pressTimer=null, suppressClick=false;
+let pc=null, rtcOn=false, rtcAnswerSeen=0, rtcStartTime=0;
+let remoteStream=null, _discTimer=null;
+
+function setStatus(on, txt){
+  $('#dot').className = 'dot ' + (on ? 'on' : 'off');
+  $('#statusTxt').textContent = txt;
+}
+
+function viewEl(){ return rtcOn ? $('#rtcvideo') : $('#screen'); }
+
+let _traceSeen={};
+function rtcTrace(msg){
+  const key=msg.replace(/[-\d.]+/g,'#');
+  if(_traceSeen[key]) return; _traceSeen[key]=1;
+  fetch('/api/rtc-trace',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({msg:msg})}).catch(()=>{});
+}
+
+function startRTC(){
+  rtcOn=false; rtcAnswerSeen=0; rtcStartTime=Date.now();
+  rtcTrace('start');
+  try{ pc && pc.close(); }catch(e){}
+  try{
+    pc = new RTCPeerConnection({iceServers:[
+      {urls:'stun:stun.l.google.com:19302'},
+      {urls:'stun:stun1.l.google.com:19302'}
+    ]});
+    rtcTrace('pc created, secure='+window.isSecureContext);
+    pc.addTransceiver('video',{direction:'recvonly'});
+    rtcTrace('transceiver added');
+    pc.oniceconnectionstatechange=()=>{
+      const s=pc ? pc.iceConnectionState : 'none';
+      fetch('/api/rtc-ice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:s})}).catch(()=>{});
+      // 'disconnected' is often transient (network jitter) - give it a grace period.
+      if(pc && s==='disconnected'){
+        clearTimeout(_discTimer);
+        _discTimer=setTimeout(()=>{ if(pc && pc.iceConnectionState==='disconnected') stopRTC(); }, 8000);
+      } else if(pc && s==='failed'){
+        stopRTC();
+      }
+    };
+    pc.ontrack=e=>{
+      const v=$('#rtcvideo');
+      // aiortc sends tracks without an associated MediaStream, so e.streams[0]
+      // is undefined -> black screen. Build our own stream from the track.
+      if(!remoteStream) remoteStream=new MediaStream();
+      if(e.track && !remoteStream.getTracks().includes(e.track)) remoteStream.addTrack(e.track);
+      v.srcObject=remoteStream;
+      v.play().catch(()=>{});
+      rtcOn=true;
+      $('#screen').style.display='none';
+      v.style.display='block';
+      setStatus(true,'已连接 · P2P 高清');
+      $('#sizeBadge').style.display='none';
+    };
+    (async()=>{
+      const offer=await pc.createOffer();
+      rtcTrace('offer created');
+      await pc.setLocalDescription(offer);
+      rtcTrace('local desc set');
+      // Mobile networks can take >10s to get a STUN reflexive candidate.
+      // Wait up to 20s for gathering to finish so the offer carries public candidates.
+      await new Promise(res=>{
+        if(pc.iceGatheringState==='complete') return res();
+        let done=false;
+        const finish=()=>{ if(done)return; done=true; clearInterval(t); clearTimeout(to); res(); };
+        pc.addEventListener('icegatheringstatechange',()=>{ if(pc.iceGatheringState==='complete') finish(); });
+        const t=setInterval(()=>{ if(!pc||pc.iceGatheringState==='complete') finish(); },200);
+        const to=setTimeout(finish,20000);
+      });
+      rtcTrace('gather done, state='+(pc&&pc.iceGatheringState));
+      const sdp=pc.localDescription.sdp;
+      rtcTrace('sdp len='+sdp.length+' host='+(sdp.match(/typ host/g)||[]).length+' srflx='+(sdp.match(/typ srflx/g)||[]).length);
+      const resp=await fetch('/api/rtc-offer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sdp:sdp})});
+      rtcTrace('offer posted status='+resp.status);
+    })().catch(e=>{ rtcTrace('ERROR '+String(e&&e.message||e)); stopRTC(); });
+  }catch(e){ rtcTrace('ERROR outer '+String(e&&e.message||e)); stopRTC(); }
+}
+
+function stopRTC(){
+  if(pc) rtcTrace('stopRTC ice='+pc.iceConnectionState+' gathering='+pc.iceGatheringState+' rtcOn='+rtcOn);
+  else rtcTrace('stopRTC no pc');
+  rtcOn=false;
+  clearTimeout(_discTimer); _discTimer=null;
+  try{ pc && pc.close(); }catch(e){}
+  pc=null;
+  const v=$('#rtcvideo'); try{ v.srcObject=null; }catch(e){}
+  try{ remoteStream && remoteStream.getTracks().forEach(t=>t.stop()); }catch(e){}
+  remoteStream=null;
+  v.style.display='none';
+  $('#screen').style.display='block';
+  fetch('/api/rtc-bye',{method:'POST'}).catch(()=>{});
+}
+
+$('#loginBtn').onclick = async () => {
+  const r = await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('#pw').value})});
+  if(r.ok) showMain();
+  else { const j = await r.json().catch(()=>({})); $('#loginMsg').textContent = j.error || '密码错误'; }
+};
+$('#pw').addEventListener('keydown', e=>{ if(e.key==='Enter') $('#loginBtn').click(); });
+
+function showMain(){
+  $('#login').style.display='none';
+  $('#main').style.display='block';
+  setStatus(false,'连接中…');
+  if(loop) clearInterval(loop);
+  loop=setInterval(tick,130); tick();
+  setTimeout(startRTC, 600);
+}
+
+$('#fsbtn').onclick=()=>{
+  const s=$('#stage');
+  if(document.fullscreenElement||document.webkitFullscreenElement){
+    (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+  }else{
+    (s.requestFullscreen||s.webkitRequestFullscreen).call(s);
+  }
+};
+
+async function tick(){
+  let st;
+  try{ st=await (await fetch('/api/status?since='+lastImgTs)).json(); }catch(e){ setStatus(false,'中继异常'); return; }
+  if(st.screen_w>0 && st.screen_h>0){ physW=st.screen_w; physH=st.screen_h; }
+  const on=(Date.now()/1000 - st.device_seen) < 20;
+  if(!on){
+    setStatus(false,'电脑离线');
+    $('#offline').style.display='block'; $('#screen').style.display='none'; $('#sizeBadge').style.display='none';
+    return;
+  }
+  const negotiating = pc && !rtcOn;
+  setStatus(true, rtcOn?'已连接 · P2P 高清':(negotiating?'正在建立 P2P…':'已连接'));
+  $('#offline').style.display='none';
+  if(rtcOn){
+    // P2P video is live; no JPEG polling. Watchdog: if no frames for 8s, fall back.
+    $('#mode').textContent='高清模式 · P2P 直连';
+    $('#modebtn').style.display='inline-block'; $('#modebtn').textContent='切换流畅模式';
+    return;
+  }
+  $('#screen').style.display='block';
+  // While WebRTC is negotiating, say so instead of mislabelling it as cloud relay.
+  $('#mode').textContent = negotiating ? '正在建立 P2P 直连…（稍候）' : '兼容模式 · 云端转发';
+  $('#modebtn').style.display='none';
+  // wait for WebRTC answer if negotiating
+  if(pc && pc.remoteDescription===null && st.rtc_answer && st.rtc_answer_gen!==rtcAnswerSeen){
+    rtcAnswerSeen=st.rtc_answer_gen;
+    try{ await pc.setRemoteDescription({type:'answer',sdp:st.rtc_answer}); }
+    catch(e){ stopRTC(); }
+  }
+  if(st.screen_b64){
+    // Frame arrived piggybacked on status: zero extra round trip.
+    const img=$('#screen');
+    img.onload=()=>{ $('#sizeBadge').style.display='block';
+                     $('#sizeBadge').textContent=img.naturalWidth+' × '+img.naturalHeight; };
+    img.src='data:image/jpeg;base64,'+st.screen_b64;
+    lastImgTs=st.screen_ts;
+  }
+  // Give up only after answer received AND 45s elapsed (gathering alone can take 20s)
+  if(pc && !rtcOn && rtcStartTime && Date.now()-rtcStartTime>45000 && pc.remoteDescription){ stopRTC(); }
+}
+
+async function act(payload){
+  $('#msg').textContent='';
+  const r=await fetch('/api/cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  if(!r.ok){ const j=await r.json().catch(()=>({})); $('#msg').textContent=j.error||'发送失败'; return; }
+  const {id}=await r.json();
+  for(let i=0;i<20;i++){
+    await new Promise(r=>setTimeout(r,350));
+    const rr=await fetch('/api/result?id='+id);
+    if(rr.ok){ const j=await rr.json(); if(j.done){ if(j.error) $('#msg').textContent=j.error; break; } }
+  }
+  lastImgTs=0;
+}
+
+function toCoord(e){
+  const el=viewEl(), rect=el.getBoundingClientRect();
+  // Map click to the PC's PHYSICAL screen size, not the (downscaled) image pixels.
+  // Using naturalWidth here breaks when the JPEG is 1280 wide but the screen is 1920.
+  const w=rtcOn?(el.videoWidth||physW):physW, h=rtcOn?(el.videoHeight||physH):physH;
+  return { x:Math.round((e.clientX-rect.left)*w/rect.width),
+           y:Math.round((e.clientY-rect.top)*h/rect.height) };
+}
+function bindView(el){
+  el.addEventListener('click', e=>{
+    if(suppressClick){ suppressClick=false; return; }
+    const c=toCoord(e); lastClick=c; act({type:'click',x:c.x,y:c.y});
+  });
+  el.addEventListener('touchstart', e=>{
+    const c=toCoord(e.touches[0]); lastClick=c; suppressClick=false;
+    pressTimer=setTimeout(()=>{ pressTimer=null; suppressClick=true; act({type:'click',x:c.x,y:c.y,button:'right'}); },550);
+  },{passive:true});
+  el.addEventListener('touchend',cancelPress,{passive:true});
+  el.addEventListener('touchmove',cancelPress,{passive:true});
+}
+function cancelPress(){ if(pressTimer){ clearTimeout(pressTimer); pressTimer=null; } }
+bindView($('#screen')); bindView($('#rtcvideo'));
+$('#modebtn').onclick=()=>{ if(rtcOn) stopRTC(); };
+
+$('#rclick').onclick=()=>act({type:'click',x:lastClick.x,y:lastClick.y,button:'right'});
+$('#send').onclick=async()=>{ const t=$('#txt').value; if(!t)return; $('#txt').value=''; await act({type:'type',text:t}); };
+$('#txt').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#send').click(); });
+document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>act({type:'key',key:b.dataset.key}));
+$('#wake').onclick=()=>act({type:'key',key:'mouse_move'});
+
+// ---- on-screen keyboard: tap button raises input bar + phone soft keyboard ----
+let kbdComposing=false;
+function openKbd(){
+  $('#kbdbar').style.display='flex';
+  $('#kbdbtn').style.display='none';
+  const inp=$('#kbdinput');
+  inp.value='';
+  inp.focus();  // must be inside the user gesture so mobile OS shows the keyboard
+}
+function closeKbd(){
+  $('#kbdbar').style.display='none';
+  $('#kbdbtn').style.display='block';
+  try{ $('#kbdinput').blur(); }catch(e){}
+}
+async function sendKbd(){
+  const t=$('#kbdinput').value;
+  if(!t) return;
+  closeKbd();
+  await act({type:'type',text:t});
+}
+$('#kbdbtn').onclick=openKbd;
+$('#kbdsend').onclick=sendKbd;
+$('#kbdclose').onclick=closeKbd;
+$('#kbdinput').addEventListener('compositionstart',()=>{ kbdComposing=true; });
+$('#kbdinput').addEventListener('compositionend',()=>{ kbdComposing=false; });
+$('#kbdinput').addEventListener('keydown',e=>{
+  if(e.key==='Enter' && !kbdComposing && !e.isComposing){ e.preventDefault(); sendKbd(); }
+});
+
+fetch('/api/check').then(r=>{ if(r.ok) showMain(); });
+</script>
+</body></html>
